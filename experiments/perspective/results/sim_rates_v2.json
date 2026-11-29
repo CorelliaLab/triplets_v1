@@ -1,0 +1,60 @@
+{
+ "rows": [
+  {
+   "wiring": 8,
+   "untrained": 0.075,
+   "real": 0.1,
+   "shuffled": 0.125
+  },
+  {
+   "wiring": 9,
+   "untrained": 0.15,
+   "real": 0.6,
+   "shuffled": 0.175
+  },
+  {
+   "wiring": 10,
+   "untrained": 0.025,
+   "real": 0.2,
+   "shuffled": 0.125
+  },
+  {
+   "wiring": 11,
+   "untrained": 0,
+   "real": 0.05,
+   "shuffled": 0
+  },
+  {
+   "wiring": 12,
+   "untrained": 0.025,
+   "real": 0.075,
+   "shuffled": 0.125
+  },
+  {
+   "wiring": 13,
+   "untrained": 0.125,
+   "real": 0.25,
+   "shuffled": 0.85
+  },
+  {
+   "wiring": 14,
+   "untrained": 0.15,
+   "real": 0.125,
+   "shuffled": 0.075
+  },
+  {
+   "wiring": 15,
+   "untrained": 0,
+   "real": 0,
+   "shuffled": 0.05
+  }
+ ],
+ "summary": {
+  "model": "v2",
+  "sim": {
+   "untrained": 0.069,
+   "real": 0.175,
+   "shuffled": 0.191
+  }
+ }
+}

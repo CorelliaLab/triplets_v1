@@ -1,0 +1,50 @@
+[
+ {
+  "wiring": 15,
+  "gains": "real",
+  "model": "v1",
+  "max_motor_err_first_5s": 1.8979195992585574e-10,
+  "max_pos_err_first_20s": 2.10880731061136,
+  "first_step_off_by_1mm": 146,
+  "python_self_first_1mm": null,
+  "final_pos_err": 1.646339505158534,
+  "steps": 1600,
+  "pass": true
+ },
+ {
+  "wiring": 9,
+  "gains": "real",
+  "model": "v1",
+  "max_motor_err_first_5s": 5.730887986388211e-11,
+  "max_pos_err_first_20s": 0.3745356778030637,
+  "first_step_off_by_1mm": 274,
+  "python_self_first_1mm": 436,
+  "final_pos_err": 0.3764530316901599,
+  "steps": 1600,
+  "pass": true
+ },
+ {
+  "wiring": 15,
+  "gains": "untrained",
+  "model": "v2",
+  "max_motor_err_first_5s": 1.6798029633946499e-10,
+  "max_pos_err_first_20s": 1.8851559073498832e-9,
+  "first_step_off_by_1mm": null,
+  "python_self_first_1mm": null,
+  "final_pos_err": 1.641168949085381e-8,
+  "steps": 1600,
+  "pass": true
+ },
+ {
+  "wiring": 12,
+  "gains": "shuffled",
+  "model": "v2",
+  "max_motor_err_first_5s": 1.7219470294094208e-10,
+  "max_pos_err_first_20s": 3.4360817001470604e-9,
+  "first_step_off_by_1mm": null,
+  "python_self_first_1mm": null,
+  "final_pos_err": 2.1240421555060937e-8,
+  "steps": 1600,
+  "pass": true
+ }
+]

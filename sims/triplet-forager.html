@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ag₂S Triplet Forager</title>
+<meta name="description" content="Three simulated silver-sulfide nanowire networks, coupled only through their electrodes, steer a two-wheeled body up a chemical gradient. Switch between the v1 and v2 junction models.">
+<style>
+  :root{
+    --bg:#f7f4ee; --card:#fffdf9; --ink:#2b2d35; --muted:#6b6e78; --line:#e4ded2;
+    --teal:#2f8f88; --teal-soft:#e3f1ef; --gold:#c99a1e; --gold-soft:#f6edd2; --rust:#b4552f;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif}
+  main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
+  h1{font:600 clamp(22px,3.6vw,30px)/1.2 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;margin:0 0 4px}
+  .sub{color:var(--muted);margin:0 0 14px;max-width:760px}
+  .sub a{color:var(--teal)}
+  .layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+  @media (max-width:820px){.layout{grid-template-columns:1fr}}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+  canvas{display:block;width:100%;height:auto;border-radius:10px;touch-action:manipulation}
+  #world{aspect-ratio:1/1;cursor:crosshair}
+  .nets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .net canvas{aspect-ratio:1/1;background:#faf8f3;border:1px solid var(--line)}
+  .net .lab{font-size:12px;color:var(--muted);text-align:center;margin-top:4px;line-height:1.3}
+  .net .lab b{color:var(--ink)}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+  .seg button{border:0;background:transparent;padding:7px 13px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+  .seg button.on{background:var(--ink);color:#fff}
+  .btn{border:0;border-radius:999px;padding:8px 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;background:var(--teal);color:#fff}
+  .btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+  label{font-size:14px;color:var(--muted)}
+  select{font:inherit;font-size:14px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+  input[type=range]{width:130px;accent-color:var(--teal)}
+  .k{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);font-weight:600;margin:12px 0 2px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:8px}
+  .stat{background:#faf8f3;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+  .stat .v{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+  .stat .l{font-size:12px;color:var(--muted)}
+  .msg{min-height:1.5em;font-weight:600;margin-top:6px}
+  .msg.ok{color:var(--teal)} .msg.bad{color:var(--rust)}
+  details{margin-top:12px;color:var(--muted);font-size:14px}
+  details p{margin:.4em 0}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;background:var(--gold-soft);padding:1px 4px;border-radius:4px}
+  #spark{height:70px;aspect-ratio:auto;background:#faf8f3;border:1px solid var(--line);margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Ag₂S triplet forager</h1>
+  <p class="sub">Three simulated silver-sulfide nanowire networks with no trained readout. Network <b>A</b> feels two chemical sensors, and <b>B</b> and <b>C</b> drive the left and right wheels. The networks talk only through voltages on their electrodes. Junctions remember by growing silver bridges. The network drawings show every bridge: thicker and darker means longer, and teal means ON. Tap the arena to move the food. <a href="../">← Project page</a></p>
+
+  <div class="layout">
+    <div class="panel">
+      <canvas id="world" width="720" height="720" aria-label="Arena with food gradient and agent"></canvas>
+      <div class="msg" id="msg"></div>
+      <div class="stats">
+        <div class="stat"><div class="v" id="sT">0.0 s</div><div class="l" id="sTl">trial time</div></div>
+        <div class="stat"><div class="v" id="sD">–</div><div class="l">distance to food</div></div>
+        <div class="stat"><div class="v" id="sOn">–</div><div class="l">ON: A / B / C</div></div>
+        <div class="stat"><div class="v" id="sHits">0 / 0</div><div class="l">foods reached / trials</div></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="nets">
+        <div class="net"><canvas id="n0" width="300" height="300"></canvas><div class="lab"><b>A</b> sensory<br><span id="l0"></span></div></div>
+        <div class="net"><canvas id="n1" width="300" height="300"></canvas><div class="lab"><b>B</b> left wheel<br><span id="l1"></span></div></div>
+        <div class="net"><canvas id="n2" width="300" height="300"></canvas><div class="lab"><b>C</b> right wheel<br><span id="l2"></span></div></div>
+      </div>
+      <canvas id="spark" width="600" height="140" aria-label="Fraction of full-length bridges over time"></canvas>
+      <div class="lab" style="font-size:12px;color:var(--muted)">Full-length bridges over time: <span style="color:#2f8f88">A</span>, <span style="color:#c99a1e">B</span>, <span style="color:#b4552f">C</span>. The grey band is the warm-up.</div>
+
+      <div class="k">Junction model</div>
+      <div class="row"><div class="seg" id="model"><button data-v="v1" class="on">v1: trend-driven</button><button data-v="v2">v2: level-driven</button></div></div>
+      <div class="k">Agent</div>
+      <div class="row">
+        <label>Wiring <select id="wiring"></select></label>
+        <div class="seg" id="gains"><button data-v="untrained">untrained</button><button data-v="real" class="on">learned</button><button data-v="shuffled">shuffled</button></div>
+      </div>
+      <div class="row">
+        <label><input type="checkbox" id="warm" checked> 20 s warm-up toward a decoy food first</label>
+        <label><input type="checkbox" id="auto" checked> repeat trials</label>
+      </div>
+      <div class="row">
+        <label>Sensor gain <input type="range" id="sg" min="1" max="12" step="0.5" value="6"> <span id="sgv">6</span></label>
+        <label>Sim speed <input type="range" id="spd" min="1" max="12" step="1" value="4"> ×<span id="spdv">4</span></label>
+      </div>
+      <div class="row">
+        <button class="btn" id="go">New trial</button>
+        <button class="btn alt" id="pause">Pause</button>
+      </div>
+      <details>
+        <summary>What am I looking at?</summary>
+        <p>The settings are the confirmatory run's: a soft link cap of 0.1 V, sensor gain 6 and wheel speed ×2 (<code>experiments/ag2s_confirm</code>). Wirings 8–15 are the eight fresh wirings from that run; 9 and 15 learned the most. "Learned" and "shuffled" load the link gains that node perturbation reached after a four-hour life with real or shuffled reward. They were learned on the <b>v1</b> model.</p>
+        <p><b>v1</b> grows a bridge only while its junction voltage is <i>rising</i>, and counts it ON only while voltage sits across it. <b>v2</b> (<code>Ag2SNWNv2</code>) grows bridges whenever the voltage is above 50 mV here, holds them between 1 mV and 50 mV, and dissolves them over 120 s when undriven. A bridge counts as ON once it spans the gap, and stays ON until it shrinks below half the gap. In v2 mode the sim uses the settings from the v2 re-run of the test bench (growth rate 10⁻¹¹, <code>v_set</code> 0.05 V).</p>
+        <p>This file is a JavaScript port of <code>rc_lab/agents/kick.py</code> and <code>rc_lab/models/ag2s_nwn*.py</code>. The wiring data is exported from Python, and <code>experiments/perspective/parity.mjs</code> checks the port against the Python code step by step. The Python code is the reference implementation.</p>
+      </details>
+    </div>
+  </div>
+</main>
+
+<script id="data" type="application/json">{"pairs":[[0,1],[0,2],[1,0],[1,2],[2,0],[2,1]],"wirings":{"8":{"nets":[{"n":20,"iu":[0,0,0,0,1,1,1,1,1,2,2,2,2,2,2,2,2,3,3,3,3,3,3,4,4,4,4,4,5,5,5,5,6,6,6,7,7,7,7,8,8,8,9,9,10,10,10,10,10,11,11,12,13,13,13,13,14,14,14],"ju":[8,12,14,16,3,8,9,17,19,6,8,11,14,16,17,18,19,5,6,7,14,15,19,10,12,13,16,18,7,10,11,17,7,11,16,12,14,16,17,14,16,18,13,15,11,12,13,14,15,15,16,16,16,17,18,19,16,17,19],"inp":[0,1,2,3],"gnd":4,"out":[15,16,17,18,19]},{"n":20,"iu":[0,0,0,0,0,0,1,1,1,1,1,2,2,2,3,3,3,3,3,3,4,4,4,4,5,5,5,5,5,5,6,6,7,7,8,8,9,9,9,9,10,10,10,10,11,11,12,12,12,12,13,13,13,14,14,14,14,16,17,18],"ju":[4,6,10,15,17,18,3,5,8,13,15,9,12,15,6,12,13,15,17,19,7,9,15,19,7,9,11,16,18,19,18,19,8,18,10,17,12,13,14,15,11,13,15,19,14,15,13,14,15,17,14,17,18,15,17,18,19,17,19,19],"inp":[0,1],"gnd":2,"out":[15,16,17,18,19]},{"n":20,"iu":[0,0,0,0,0,0,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,3,3,3,3,3,3,4,4,4,4,5,5,5,6,6,6,6,7,7,7,8,9,9,9,9,11,11,11,12,12,12,13,13,13,13,14,14,16,17],"ju":[5,8,11,12,17,18,5,8,9,11,13,16,17,19,3,4,6,7,13,15,19,4,8,12,14,16,18,5,6,7,10,8,9,17,9,10,16,19,10,13,14,19,11,13,18,19,12,13,17,13,14,18,14,15,16,18,16,18,17,19],"inp":[0,1],"gnd":2,"out":[15,16,17,18,19]}],"w":[[0.2212476465,0.1976126677,0.1483805249,0.2806183963,0.1521407646],[0.1288552157,0.286631336,0.1269839952,0.2137162801,0.2438131731],[0.3349581561,0.1066817873,0.2396184792,0.2350137315,0.0837278459],[0.1467748341,0.3278968572,0.2050187804,0.0874670432,0.2328424851],[0.2722647248,0.0797148711,0.1157099813,0.2157274784,0.3165829445],[0.0639678153,0.1884234963,0.2171882619,0.2975444551,0.2328759715]],"wL":[0.2156433006,0.1744734848,0.2552441156,0.2020428443,0.1525962547],"wR":[0.1209775504,0.232079643,0.2328477287,0.2152010732,0.1988940047],"gains":{"untrained":[4.0,4.0,4.0,4.0,4.0,4.0],"real":[4.001265,3.977752,4.169474,4.451548,3.837004,3.382278],"shuffled":[6.874662,4.916064,2.754042,6.990003,3.556056,2.037333]}},"9":{"nets":[{"n":20,"iu":[0,0,0,0,0,0,0,0,0,1,1,1,1,1,2,2,2,2,2,3,3,3,3,3,3,4,4,4,5,5,5,5,5,5,6,6,6,6,6,6,7,7,7,7,7,8,8,9,9,9,10,10,11,11,12,12,13,14,14,16,16],"ju":[1,9,10,12,13,14,16,17,18,8,11,12,14,18,3,9,10,15,17,7,8,14,16,17,18,5,7,13,7,10,11,15,16,18,7,11,13,14,18,19,9,10,11,16,17,14,16,11,14,18,14,18,17,18,15,17,18,17,18,18,19],"inp":[0,1,2,3],"gnd":4,"out":[15,16,17,18,19]},{"n":20,"iu":[0,0,0,0,0,1,1,1,1,2,2,2,2,2,3,3,3,3,3,3,3,3,4,4,4,4,5,5,5,5,6,6,6,6,7,7,7,8,9,9,10,10,10,11,11,12,13,14,15,16],"ju":[7,8,9,11,16,4,9,10,17,7,10,12,17,18,5,6,7,12,13,15,16,18,6,8,10,18,9,10,13,15,7,8,10,11,10,13,15,19,11,19,14,15,19,15,19,18,16,16,16,18],"inp":[0,1],"gnd":2,"out":[15,16,17,18,19]},{"n":20,"iu":[0,0,0,0,0,0,1,1,1,1,1,2,2,2,2,3,3,3,3,3,3,4,4,4,4,4,5,5,5,5,5,6,6,6,6,6,7,7,7,7,7,9,10,10,11,11,12,12,13,15,16,17],"ju":[2,5,11,13,17,18,4,9,10,15,19,4,6,11,18,5,6,8,9,13,14,5,6,10,11,14,8,9,10,18,19,9,10,11,15,19,8,10,12,13,17,15,11,17,14,16,16,19,14,19,18,19],"inp":[0,1],"gnd":2,"out":[15,16,17,18,19]}],"w":[[0.236765835,0.2396989426,0.1079738856,0.169792454,0.2457688828],[0.2856736198,0.1079334801,0.3392994248,0.0946924012,0.1724010742],[0.1904024312,0.2027035465,0.3110335208,0.2222127795,0.0736477221],[0.2648546211,0.2085746018,0.105477929,0.191685998,0.2294068501],[0.2574277531,0.1699070496,0.2415400564,0.1858431091,0.1452820318],[0.1510810752,0.2855436991,0.2357830982,0.2387452804,0.0888468471]],"wL":[0.4190346791,0.1473920929,0.086481524,0.1637527162,0.1833389878],"wR":[0.2316855753,0.1318253995,0.0764149437,0.2924169015,0.26765718],"gains":{"untrained":[4.0,4.0,4.0,4.0,4.0,4.0],"real":[4.179904,1.783075,3.053382,2.842751,1.711711,5.498057],"shuffled":[3.19466,4.949353,3.746167,3.38975,3.709833,3.345468]}},"10":{"nets":[{"n":20,"iu":[0,0,0,0,0,0,0,1,1,1,1,1,1,2,2,2,2,3,4,4,4,4,5,5,5,6,6,6,6,7,7,7,7,7,8,8,8,9,9,9,10,10,10,11,11,11,12,13,13,14,14,15,16,16,17,17],"ju":[3,7,8,12,13,14,16,2,5,8,9,13,19,6,14,16,17,5,7,8,10,12,7,12,17,9,10,14,17,10,13,15,18,19,9,10,19,10,11,18,15,18,19,16,17,18,18,17,18,15,19,17,17,18,18,19],"inp":[0,1,2,3],"gnd":4,"out":[15,16,17,18,19]},{"n":20,"iu":[0,0,0,0,0,0,0,1,1,1,1,1,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,4,5,5,5,6,6,6,6,6,7,7,7,9,9,9,10,10,10,10,11,11,12,13,13,15,15,16],"ju":[1,3,4,9,12,17,18,8,11,12,17,18,5,7,9,10,13,14,4,5,6,7,8,10,11,12,14,16,18,7,13,16,7,9,10,11,16,8,12,16,16,18,19,12,13,14,15,12,19,15,17,18,16,18,18],"inp":[0,1],"gnd":2,"out":[15,16,17,18,19]},{"n":20,"iu":[0,0,0,0,1,1,1,1,1,2,2,2,2,2,2,3,3,3,3,3,3,3,3,4,4,5,5,5,5,5,5,5,5,6,6,6,6,6,7,7,7,7,8,8,8,8,8,8,9,9,10,10,11,11,11,13,13,13,14,14,15,16,17,18],"ju":[6,7,9,10,7,8,14,17,19,4,8,10,14,18,19,4,5,6,8,9,10,12,13,10,19,6,8,9,11,12,13,15,17,7,10,12,15,18,10,14,15,16,10,11,14,16,17,18,12,13,11,15,12,17,18,14,15,16,16,19,18,19,18,19],"inp":[0,1],"gnd":2,"out":[15,16,17,18,19]}],"w":[[0.2506300513,0.1554145374,0.256750185,0.1695812848,0.1676239415],[0.1792101144,0.1538232198,0.1934466186,0.3344247388,0.1390953084],[0.2115754171,0.2125764198,0.3394544878,0.1266479735,0.1097457017],[0.1634428167,0.190534711,0.0994699203,0.367184427,0.179368125],[0.2739431965,0.1351056645,0.2364144102,0.0785194861,0.2760172427],[0.2204386624,0.2728997401,0.2636148744,0.0654553755,0.1775913476]],"wL":[0.1861382063,0.2016139488,0.2052615296,0.2157967096,0.1911896057],"wR":[0.2563249237,0.2614933205,0.2668470866,0.1104943309,0.1048403384],"gains":{"untrained":[4.0,4.0,4.0,4.0,4.0,4.0],"real":[4.780639,4.347272,5.143233,5.390032,3.394599,2.836674],"shuffled":[3.971199,4.022575,4.112886,4.310269,4.251089,4.738965]}},"11":{"nets":[{"n":20,"iu":[0,0,0,0,0,0,1,1,1,1,2,2,2,2,2,2,2,3,3,3,3,3,3,3,4,4,4,4,4,4,4,5,5,5,5,6,6,6,6,6,8,8,9,9,10,10,10,11,11,11,13,13,13,14,14,15,17],"ju":[3,5,7,9,14,16,9,12,13,17,4,5,11,12,13,14,17,4,7,10,11,14,17,18,5,7,9,13,14,16,18,6,9,14,15,7,12,14,15,19,15,18,12,14,13,14,15,12,13,16,16,18,19,16,19,19,18],"inp":[0,1,2,3],"gnd":4,"out":[15,16,17,18,19]},{"n":20,"iu":[0,0,0,0,0,0,0,0,0,0,0,1,1,1,2,2,2,2,3,3,3,3,3,3,4,4,4,4,4,4,4,4,5,5,5,5,6,6,6,6,6,6,6,7,7,7,7,7,8,8,8,8,9,10,10,10,10,11,11,11,11,12,13,13,14,14,15,16,16,17],"ju":[1,2,4,8,10,11,13,15,16,18,19,4,6,18,5,10,14,19,4,6,7,12,13,14,5,6,9,11,12,13,14,15,6,13,15,19,7,8,9,11,14,15,18,10,14,15,17,18,9,15,18,19,15,11,12,13,17,12,14,17,18,18,18,19,17,19,16,18,19,18],"inp":[0,1],"gnd":2,"out":[15,16,17,18,19]},{"n":20,"iu":[0,0,0,0,0,0,0,0,1,1,1,1,1,2,2,2,2,2,2,3,3,3,3,4,4,4,4,4,4,5,5,5,5,6,6,6,7,7,7,7,7,8,8,9,9,9,9,9,9,10,10,10,10,11,11,11,11,11,11,12,12,12,13,13,13,14,14,15,15],"ju":[1,3,4,5,7,9,12,16,2,3,11,14,16,9,11,14,15,17,19,6,12,13,15,7,10,11,14,16,18,10,12,18,19,8,15,18,9,13,16,18,19,11,16,10,12,13,14,17,19,11,13,17,19,13,14,15,16,17,19,13,16,17,14,16,18,16,18,17,19],"inp":[0,1],"gnd":2,"out":[15,16,17,18,19]}],"w":[[0.1279787835,0.1871864812,0.2680915213,0.1343873181,0.2823558959],[0.2591512821,0.1358369496,0.249811777,0.0893383714,0.26586162],[0.3265917933,0.1250675934,0.2346469865,0.1784646693,0.1352289575],[0.1663874581,0.1157894872,0.1684014552,0.2134158471,0.3360057524],[0.3435058289,0.3244161182,0.0792780209,0.1651396625,0.0876603695],[0.091131862,0.180840312,0.2710889722,0.114484747,0.3424541068]],"wL":[0.1461232241,0.2071684736,0.171202322,0.2599643916,0.2155415887],"wR":[0.1511900847,0.1257610917,0.2399863023,0.259375007,0.2236875143],"gains":{"untrained":[4.0,4.0,4.0,4.0,4.0,4.0],"real":[3.440576,3.866626,3.551578,4.044637,4.150522,4.044163],"shuffled":[5.273133,4.207764,0.210501,1.350838,3.574861,5.190258]}},"12":{"nets":[{"n":20,"iu":[0,0,1,1,1,1,1,1,2,2,3,3,3,3,3,4,4,4,4,4,4,5,5,5,5,6,6,6,6,7,7,7,8,8,8,8,9,9,10,10,10,10,10,11,12,13,13,14,14,15,15,17,18],"ju":[5,8,2,3,4,5,9,16,12,15,5,13,14,16,17,5,6,7,15,16,19,9,15,17,18,8,14,16,19,10,13,18,12,14,16,17,18,19,11,14,16,17,18,14,17,17,19,17,18,17,18,18,19],"inp":[0,1,2,3],"gnd":4,"out":[15,16,17,18,19]},{"n":20,"iu":[0,0,0,0,1,1,1,1,1,1,1,2,2,2,2,2,3,3,3,3,4,4,4,4,4,4,5,6,6,8,8,8,9,10,10,10,10,11,11,12,12,13,13,13,14,14,14,14,15,15,16,18],"ju":[7,10,13,18,3,5,9,12,15,16,17,8,9,11,14,19,4,5,10,18,5,6,7,10,13,14,14,7,8,11,13,17,17,12,13,16,19,18,19,13,19,15,16,18,16,17,18,19,16,17,18,19],"inp":[0,1],"gnd":2,"out":[15,16,17,18,19]},{"n":20,"iu":[0,0,0,0,0,0,1,1,1,1,1,2,2,2,3,3,3,3,3,3,3,3,3,4,4,4,4,4,5,5,5,5,5,5,6,7,7,7,7,7,8,8,8,8,9,9,9,9,10,10,11,11,11,11,12,12,12,13,13,13,14,15,16,16],"ju":[1,2,7,12,16,18,2,3,8,12,13,4,6,10,5,6,7,8,9,13,15,16,19,9,10,13,18,19,9,12,13,16,18,19,9,8,11,14,15,16,9,15,16,19,10,14,18,19,12,14,12,15,17,19,13,14,19,15,16,18,16,16,18,19],"inp":[0,1],"gnd":2,"out":[15,16,17,18,19]}],"w":[[0.2577864857,0.0950886203,0.1744029574,0.1358662022,0.3368557344],[0.2864866861,0.1360271543,0.2856524371,0.0746922635,0.2171414591],[0.1316784787,0.1876326682,0.1430217833,0.3568539294,0.1808131404],[0.2282674322,0.1324041162,0.2077499412,0.1524475999,0.2791309104],[0.1181087222,0.2807825183,0.1736213152,0.175438842,0.2520486021],[0.2443796673,0.1220588719,0.3160615945,0.2323502094,0.0851496569]],"wL":[0.1792268585,0.2317108149,0.2273650595,0.1791039575,0.1825933096],"wR":[0.1887052261,0.2775749707,0.1575805291,0.1135590556,0.2625802185],"gains":{"untrained":[4.0,4.0,4.0,4.0,4.0,4.0],"real":[3.037496,0.356683,2.557515,4.251694,5.447455,3.192356],"shuffled":[3.639643,4.434308,3.175546,3.013838,4.649938,6.783066]}},"13":{"nets":[{"n":20,"iu":[0,0,0,0,0,0,0,0,1,1,1,2,2,2,2,3,3,3,3,3,4,4,4,4,5,5,5,5,6,6,7,7,7,8,8,8,9,9,9,10,10,10,10,10,11,12,13,13,14,15,17,18],"ju":[5,6,11,14,15,17,18,19,4,5,17,11,12,13,18,5,11,12,15,18,6,9,16,17,6,8,9,17,10,19,10,12,14,13,15,18,10,15,19,13,14,15,18,19,18,15,15,17,16,16,19,19],"inp":[0,1,2,3],"gnd":4,"out":[15,16,17,18,19]},{"n":20,"iu":[0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,3,3,3,3,3,4,4,4,4,4,5,5,5,6,6,7,7,8,9,10,10,10,11,11,11,11,11,12,13,13,13,13,14,15,16,18],"ju":[4,6,8,9,11,14,16,17,3,4,5,10,13,15,17,4,7,9,11,12,14,15,17,19,8,9,11,13,14,5,8,12,16,18,7,13,14,9,19,14,16,12,12,13,16,17,12,13,14,16,18,17,14,15,17,18,19,18,19,19],"inp":[0,1],"gnd":2,"out":[15,16,17,18,19]},{"n":20,"iu":[0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,2,2,2,2,3,3,3,3,3,3,4,4,4,4,4,4,4,4,5,5,5,5,6,6,6,6,6,6,7,7,7,7,8,8,8,8,8,9,9,9,10,10,10,10,10,10,11,11,11,11,11,12,13,14,14,15,15,16,17,18],"ju":[7,8,9,10,14,16,4,5,7,8,10,14,15,16,18,6,12,17,18,5,6,7,11,12,15,5,8,9,10,13,14,15,17,7,14,15,18,7,13,16,17,18,19,8,10,11,13,9,11,12,13,15,12,14,15,11,12,14,16,17,18,12,13,14,15,16,14,15,17,18,17,18,19,19,19],"inp":[0,1],"gnd":2,"out":[15,16,17,18,19]}],"w":[[0.2163695591,0.1500857665,0.1175799305,0.1837315903,0.3322331536],[0.1700156494,0.169816087,0.2733383919,0.2960178364,0.0908120353],[0.0911954039,0.1352726188,0.2920697373,0.2048103036,0.2766519364],[0.1516603997,0.271131454,0.189593802,0.2764051531,0.1112091912],[0.3116312455,0.0816477726,0.2944969041,0.1534851868,0.158738891],[0.1571044413,0.2707829879,0.2595841469,0.1785739397,0.1339544842]],"wL":[0.1877179216,0.1494505373,0.1413718585,0.1327855719,0.3886741107],"wR":[0.1568745273,0.1496367827,0.2698097708,0.283580698,0.1400982212],"gains":{"untrained":[4.0,4.0,4.0,4.0,4.0,4.0],"real":[5.776097,2.930783,4.050633,1.892534,5.002225,4.070294],"shuffled":[2.698222,3.65567,1.81575,2.487265,4.089513,6.354853]}},"14":{"nets":[{"n":20,"iu":[0,0,0,0,1,1,1,1,1,1,1,1,2,2,2,3,3,3,3,3,4,4,4,4,4,4,5,7,7,7,7,7,9,9,9,9,10,10,12,12,13,13,14,14,14,18],"ju":[3,6,15,19,2,5,8,10,12,14,16,18,12,16,17,4,5,8,16,19,5,6,7,12,15,17,13,8,9,10,12,18,10,11,18,19,15,17,13,16,15,18,17,18,19,19],"inp":[0,1,2,3],"gnd":4,"out":[15,16,17,18,19]},{"n":20,"iu":[0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,3,3,3,3,3,4,4,4,4,5,5,5,5,6,6,6,6,7,7,7,7,8,8,8,8,8,9,9,9,9,10,10,10,11,11,11,11,12,12,12,12,13,14,15,15,15,16,18],"ju":[4,5,6,8,10,13,14,15,19,3,4,5,6,9,10,14,18,3,4,8,11,13,16,17,4,6,9,11,16,5,7,9,19,7,8,10,13,8,15,16,18,10,11,12,14,11,13,15,17,19,10,11,15,17,12,14,18,14,15,17,18,13,14,15,16,17,18,17,18,19,18,19],"inp":[0,1],"gnd":2,"out":[15,16,17,18,19]},{"n":20,"iu":[0,0,0,0,0,1,1,1,1,2,2,2,2,2,2,2,2,3,3,3,3,3,3,4,4,4,5,5,5,5,6,6,6,7,7,7,8,8,9,9,9,10,10,11,11,11,13,13,13,13,14,14,14,15,15,16,16],"ju":[7,13,14,18,19,4,7,16,19,4,5,8,10,11,17,18,19,7,8,9,13,17,19,10,11,18,7,10,15,16,8,11,16,11,13,15,11,13,13,14,17,15,16,12,13,19,15,16,17,19,15,17,18,16,17,17,19],"inp":[0,1],"gnd":2,"out":[15,16,17,18,19]}],"w":[[0.2783372193,0.2468917919,0.1250091815,0.2206573566,0.1291044507],[0.3077209981,0.2508979454,0.1840440043,0.0867874855,0.1705495669],[0.077101271,0.1366578713,0.2919011576,0.2726852443,0.2216544558],[0.1256403258,0.1070051931,0.2364956104,0.2513872465,0.2794716243],[0.1041638139,0.399519148,0.2347688617,0.107856095,0.1536920814],[0.0705412061,0.2240974971,0.1552363765,0.2869708348,0.2631540855]],"wL":[0.1377932699,0.1301841806,0.278316331,0.2489782231,0.2047279954],"wR":[0.2291629612,0.2343568911,0.2144515597,0.1289432942,0.1930852937],"gains":{"untrained":[4.0,4.0,4.0,4.0,4.0,4.0],"real":[5.427287,3.655992,3.327608,3.191461,5.602636,4.869871],"shuffled":[5.010187,3.367088,3.441981,3.59401,3.359025,3.457834]}},"15":{"nets":[{"n":20,"iu":[0,0,0,1,1,1,1,1,1,1,2,2,2,3,3,3,3,3,4,4,4,4,5,5,5,6,6,6,6,6,6,7,8,8,8,9,9,9,10,11,11,11,11,11,12,12,12,12,13,13,14,14,15,15,16,17],"ju":[3,11,16,5,7,8,9,15,16,18,3,4,10,6,10,12,15,17,13,14,15,18,11,14,17,7,8,9,11,12,18,9,11,15,18,15,16,19,14,12,13,14,15,18,13,15,18,19,15,17,15,18,16,17,17,19],"inp":[0,1,2,3],"gnd":4,"out":[15,16,17,18,19]},{"n":20,"iu":[0,0,0,0,0,1,1,1,1,1,1,1,1,2,2,2,3,3,3,3,3,3,3,4,4,4,4,4,4,4,5,5,5,5,5,5,6,6,6,6,6,7,7,7,7,8,8,9,9,9,9,10,11,11,12,12,13,13,14,14,16,16],"ju":[2,5,6,7,10,2,6,8,9,10,12,16,17,15,16,18,5,6,13,14,16,18,19,5,6,7,11,12,13,16,6,8,12,15,16,18,11,13,15,18,19,11,14,16,19,18,19,10,13,15,17,18,16,17,16,18,14,17,18,19,17,19],"inp":[0,1],"gnd":2,"out":[15,16,17,18,19]},{"n":20,"iu":[0,0,1,1,1,1,1,1,1,2,2,3,3,3,3,4,4,4,5,5,5,5,6,6,6,6,6,7,7,7,7,7,8,8,8,8,9,9,10,10,10,11,11,11,12,12,12,12,13,13,13,13,14,16,16,18],"ju":[6,8,2,6,7,9,10,12,17,5,10,7,8,15,19,10,12,17,6,16,17,18,9,10,13,14,16,8,10,11,15,17,9,10,13,15,12,13,14,16,19,13,16,19,14,17,18,19,14,15,16,18,17,18,19,19],"inp":[0,1],"gnd":2,"out":[15,16,17,18,19]}],"w":[[0.0990860665,0.2488747339,0.33084753,0.1504204011,0.1707712684],[0.2718666578,0.1078340594,0.1237314539,0.3012255794,0.1953422494],[0.2417074437,0.2091766777,0.0849166726,0.2925020757,0.1716971303],[0.2273562109,0.1762234406,0.1675499258,0.2718423369,0.1570280858],[0.1427074034,0.2096775855,0.295037859,0.184854162,0.1677229901],[0.2075492705,0.2444713577,0.275801664,0.061143404,0.2110343039]],"wL":[0.249686311,0.1907136201,0.1524713793,0.200094618,0.2070340717],"wR":[0.2833714824,0.1900466345,0.1888762431,0.0625517578,0.2751538823],"gains":{"untrained":[4.0,4.0,4.0,4.0,4.0,4.0],"real":[3.623914,4.781908,4.912743,3.731345,3.879718,2.415726],"shuffled":[3.744578,2.761535,3.649783,3.843826,3.844219,4.161902]}}}}</script>
+
+<script id="core">
+// ---- Core model: a port of rc_lab (Python). Pure functions, no DOM. Checked by experiments/perspective/parity.mjs.
+const L_GAP = 1.53e-9, G_ON = 1 / 12500, G_OFF = 1e-9, BETA = 32.9, V_THRESH = 0.01;
+const MODELS = {
+  v1: {version: "v1", dt: 0.05, growth_rate: 1e-10},
+  v2: {version: "v2", dt: 0.05, growth_rate: 1e-11, v_set: 0.05, v_reset: 0.001, t_dissolve: 120.0, on_hold: 0.5},
+};
+
+function makeNet(d, model) {
+  const known = d.inp.concat([d.gnd]);
+  const unk = [];
+  for (let i = 0; i < d.n; i++) if (!known.includes(i)) unk.push(i);
+  const m = d.iu.length;
+  const net = {n: d.n, iu: d.iu, ju: d.ju, inp: d.inp, gnd: d.gnd, out: d.out, known, unk, m,
+    p: Object.assign({}, model), L: new Float64Array(m), G: new Float64Array(m),
+    V: new Float64Array(d.n), Vprev: new Float64Array(d.n)};
+  netReset(net);
+  return net;
+}
+
+function netReset(net) {
+  net.L.fill(0); net.G.fill(G_OFF); net.V.fill(0); net.Vprev.fill(0);
+}
+
+// Solve A x = b (A symmetric, small) by Gaussian elimination with partial pivoting.
+function solve(A, b) {
+  const n = b.length;
+  for (let c = 0; c < n; c++) {
+    let p = c, best = Math.abs(A[c][c]);
+    for (let r = c + 1; r < n; r++) { const v = Math.abs(A[r][c]); if (v > best) { best = v; p = r; } }
+    if (p !== c) { const t = A[c]; A[c] = A[p]; A[p] = t; const tb = b[c]; b[c] = b[p]; b[p] = tb; }
+    const piv = A[c][c];
+    if (piv === 0) continue;
+    for (let r = c + 1; r < n; r++) {
+      const f = A[r][c] / piv;
+      if (f === 0) continue;
+      const Ar = A[r], Ac = A[c];
+      for (let k = c; k < n; k++) Ar[k] -= f * Ac[k];
+      b[r] -= f * b[c];
+    }
+  }
+  const x = new Float64Array(n);
+  for (let r = n - 1; r >= 0; r--) {
+    let s = b[r];
+    for (let k = r + 1; k < n; k++) s -= A[r][k] * x[k];
+    x[r] = A[r][r] === 0 ? 0 : s / A[r][r];
+  }
+  return x;
+}
+
+// One step of Ag2SNWN (v1) or Ag2SNWNv2 (v2). u: input voltages (>= 0). Returns output electrode voltages.
+function netStep(net, u) {
+  const {n, iu, ju, m, p} = net;
+  // Node conductance (Laplacian) matrix.
+  const Gn = Array.from({length: n}, () => new Float64Array(n));
+  for (let e = 0; e < m; e++) {
+    const i = iu[e], j = ju[e], g = net.G[e];
+    Gn[i][j] -= g; Gn[j][i] -= g; Gn[i][i] += g; Gn[j][j] += g;
+  }
+  const kv = new Float64Array(net.known.length);
+  for (let k = 0; k < net.inp.length; k++) kv[k] = u[k];
+  const nu = net.unk.length;
+  const A = Array.from({length: nu}, () => new Float64Array(nu));
+  const b = new Float64Array(nu);
+  for (let a = 0; a < nu; a++) {
+    const ra = Gn[net.unk[a]];
+    for (let c = 0; c < nu; c++) A[a][c] = ra[net.unk[c]];
+    A[a][a] += 1e-24;              // keeps isolated / floating nodes at 0 V, like numpy's lstsq
+    let s = 0;
+    for (let k = 0; k < net.known.length; k++) s -= ra[net.known[k]] * kv[k];
+    b[a] = s;
+  }
+  const x = solve(A, b);
+  for (let k = 0; k < net.inp.length; k++) net.V[net.inp[k]] = u[k];
+  for (let a = 0; a < nu; a++) net.V[net.unk[a]] = x[a];
+  net.V[net.gnd] = 0;
+
+  const V = net.V, Vp = net.Vprev, dt = p.dt;
+  for (let e = 0; e < m; e++) {
+    const vj = Math.abs(V[iu[e]] - V[ju[e]]);
+    const rate = p.growth_rate * Math.exp(Math.min(BETA * vj, 20.0)) * dt;
+    let dl;
+    if (p.version === "v1") {
+      const dv = vj - Math.abs(Vp[iu[e]] - Vp[ju[e]]);
+      dl = vj < V_THRESH ? -rate : Math.sign(dv) * rate;
+    } else {
+      dl = vj > p.v_set ? rate : (vj < p.v_reset ? -L_GAP * dt / p.t_dissolve : 0.0);
+    }
+    let L = net.L[e] + dl;
+    L = L < 0 ? 0 : (L > L_GAP ? L_GAP : L);
+    net.L[e] = L;
+    let on;
+    if (p.version === "v1") on = (L >= L_GAP) && (vj >= V_THRESH);
+    else on = (L >= L_GAP) || (p.on_hold !== null && net.G[e] === G_ON && L >= p.on_hold * L_GAP);
+    net.G[e] = on ? G_ON : G_OFF;
+  }
+  net.Vprev.set(net.V);
+  return net.out.map(o => net.V[o]);
+}
+
+const PAIRS = [[0, 1], [0, 2], [1, 0], [1, 2], [2, 0], [2, 1]];   // (target, source), as Ag2STriplet.PAIRS
+const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
+const clip = (x, lo, hi) => x < lo ? lo : (x > hi ? hi : x);
+
+// Ag2SAgent(loop_gain=1, v_max, link_mode="soft") with per-link gains.
+function makeAgent(wd, opt) {
+  const model = MODELS[opt.model];
+  const nets = wd.nets.map(d => makeNet(d, model));
+  return {nets, w: wd.w, wL: wd.wL, wR: wd.wR, gains: opt.gains.slice(), vmax: opt.vmax ?? 0.1,
+    k: opt.sensorGain ?? 6.0, h: nets.map(n => new Array(n.out.length).fill(0)), links: new Array(6).fill(0)};
+}
+
+function agentReset(a) {
+  a.nets.forEach(netReset);
+  a.h = a.nets.map(n => new Array(n.out.length).fill(0));
+}
+
+function agentAct(a, obs) {
+  const vm = a.vmax;
+  const vL = clip(vm * (0.5 + a.k * obs[0]), 0, vm), vR = clip(vm * (0.5 + a.k * obs[1]), 0, vm);
+  const link = {};
+  PAIRS.forEach(([i, j], q) => {
+    const x = a.gains[q] * dot(a.w[q], a.h[j]);
+    link[i + "," + j] = vm * Math.tanh(Math.max(x, 0) / vm);
+    a.links[q] = link[i + "," + j];
+  });
+  const ins = [[vL, vR, link["0,1"], link["0,2"]], [link["1,0"], link["1,2"]], [link["2,0"], link["2,1"]]];
+  a.h = a.nets.map((n, i) => netStep(n, ins[i].map(v => clip(v, 0, vm))));
+  return [2 * dot(a.wL, a.h[1]) / vm - 1, 2 * dot(a.wR, a.h[2]) / vm - 1];
+}
+
+// World and Body (rc_lab/agents/chemotaxis.py), with the confirmatory body: v_base 0.5, v_max 1.2.
+function makeBody(kw) {
+  return Object.assign({wheelbase: 0.2, sensor_offset: 0.25, sensor_angle: 0.5, v_base: 0.5, v_max: 1.2,
+    tau_m: 0.2, tau_adapt: 2.0, pos: [5, 5], theta: 0, vL: 0.5, vR: 0.5, mL: 0, mR: 0, baseline: null}, kw || {});
+}
+function bodyReset(b, pos, theta) {
+  b.pos = pos.slice(); b.theta = theta; b.vL = b.vR = b.v_base; b.mL = b.mR = 0; b.baseline = null;
+}
+function logConc(p, food, lam) { return -Math.hypot(p[0] - food[0], p[1] - food[1]) / lam; }
+function bodyObserve(b, food, dt, lam = 1.0) {
+  const sp = side => { const a = b.theta + side * b.sensor_angle; return [b.pos[0] + b.sensor_offset * Math.cos(a), b.pos[1] + b.sensor_offset * Math.sin(a)]; };
+  const lL = logConc(sp(+1), food, lam), lR = logConc(sp(-1), food, lam);
+  const mean = 0.5 * (lL + lR);
+  if (b.baseline === null) b.baseline = mean;
+  b.baseline += (mean - b.baseline) * dt / b.tau_adapt;
+  return [lL - b.baseline, lR - b.baseline];
+}
+function bodyStep(b, mL, mR, dt, size = 10.0) {
+  b.mL = clip(mL, -1, 1); b.mR = clip(mR, -1, 1);
+  const tL = b.v_base + b.v_max * b.mL, tR = b.v_base + b.v_max * b.mR;
+  b.vL += (tL - b.vL) * dt / b.tau_m; b.vR += (tR - b.vR) * dt / b.tau_m;
+  const v = 0.5 * (b.vL + b.vR), w = (b.vR - b.vL) / b.wheelbase;
+  b.theta += w * dt;
+  b.pos = [clip(b.pos[0] + v * dt * Math.cos(b.theta), 0, size), clip(b.pos[1] + v * dt * Math.sin(b.theta), 0, size)];
+}
+
+if (typeof module !== "undefined") module.exports = {makeNet, netStep, netReset, makeAgent, agentReset, agentAct,
+  makeBody, bodyReset, bodyObserve, bodyStep, MODELS, PAIRS, L_GAP, G_ON};
+</script>
+
+<script>
+// ---- UI
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const $ = id => document.getElementById(id);
+const DT = 0.05, SIZE = 10, R_EAT = 0.3, D_FOOD = 3.0, T_MAX = 60, WARM_S = 20;
+const S = {model: "v1", wiring: "15", gains: "real", warm: true, sg: 6, spd: 4, paused: false,
+  hits: 0, trials: 0, auto: true, rng: mulberry(12345)};
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+Object.keys(DATA.wirings || {}).forEach(k => { const o = document.createElement("option"); o.value = k; o.textContent = k; $("wiring").appendChild(o); });
+$("wiring").value = S.wiring;
+
+function seg(id, key) {
+  $(id).querySelectorAll("button").forEach(btn => btn.onclick = () => {
+    $(id).querySelectorAll("button").forEach(x => x.classList.toggle("on", x === btn));
+    S[key] = btn.dataset.v; newTrial();
+  });
+}
+seg("model", "model"); seg("gains", "gains");
+$("wiring").onchange = e => { S.wiring = e.target.value; newTrial(); };
+$("warm").onchange = e => { S.warm = e.target.checked; newTrial(); };
+$("sg").oninput = e => { S.sg = +e.target.value; $("sgv").textContent = S.sg; if (T.agent) T.agent.k = S.sg; };
+$("spd").oninput = e => { S.spd = +e.target.value; $("spdv").textContent = S.spd; };
+$("go").onclick = () => newTrial();
+$("auto").onchange = e => { S.auto = e.target.checked; };
+$("pause").onclick = () => { S.paused = !S.paused; $("pause").textContent = S.paused ? "Resume" : "Pause"; };
+
+const T = {};
+function placeFood(pos) {
+  for (let k = 0; k < 200; k++) {
+    const a = S.rng() * 2 * Math.PI, f = [pos[0] + D_FOOD * Math.cos(a), pos[1] + D_FOOD * Math.sin(a)];
+    if (f[0] >= 0.5 && f[0] <= 9.5 && f[1] >= 0.5 && f[1] <= 9.5) return f;
+  }
+  return [clip(pos[0] + D_FOOD, 0.5, 9.5), clip(pos[1], 0.5, 9.5)];
+}
+function newTrial() {
+  const wd = DATA.wirings[S.wiring];
+  T.agent = makeAgent(wd, {model: S.model, gains: wd.gains[S.gains], vmax: 0.1, sensorGain: S.sg});
+  T.body = makeBody();
+  bodyReset(T.body, [5, 5], S.rng() * 2 * Math.PI);
+  T.phase = S.warm ? "warm" : "trial";
+  T.t = 0; T.tTrial = 0; T.done = false; T.id = (T.id || 0) + 1;
+  T.food = placeFood(T.body.pos);
+  T.decoy = S.warm ? T.food : null;
+  T.path = [T.body.pos.slice()]; T.warmPath = [];
+  T.spark = [];
+  T.counted = false;
+  setMsg(S.warm ? "Warming up: foraging toward a decoy food for 20 s…" : "Trial running: reach the food within 60 s.", "");
+}
+function setMsg(t, cls) { const m = $("msg"); m.textContent = t; m.className = "msg " + cls; }
+
+$("world").addEventListener("click", ev => {
+  const r = ev.target.getBoundingClientRect();
+  const x = (ev.clientX - r.left) / r.width * SIZE, y = (1 - (ev.clientY - r.top) / r.height) * SIZE;
+  T.food = [clip(x, 0.3, 9.7), clip(y, 0.3, 9.7)];
+  if (T.phase === "trial" || T.done) { T.phase = "trial"; T.tTrial = 0; T.done = false; T.counted = false; T.path = [T.body.pos.slice()]; setMsg("Food moved: new 60 s trial from here, with nothing reset.", ""); }
+});
+
+function stepOnce() {
+  if (T.done) return;
+  const b = T.body;
+  const obs = bodyObserve(b, T.food, DT);
+  const [mL, mR] = agentAct(T.agent, obs);
+  bodyStep(b, mL, mR, DT, SIZE);
+  T.t += DT;
+  if (T.spark.length < 4000 && Math.round(T.t / DT) % 4 === 0)
+    T.spark.push({t: T.t, warm: T.phase === "warm", f: T.agent.nets.map(n => fracFull(n))});
+  if (T.phase === "warm") {
+    T.warmPath.push(b.pos.slice());
+    if (T.t >= WARM_S - 1e-9) {
+      T.phase = "trial"; T.food = placeFood(b.pos); T.path = [b.pos.slice()];
+      setMsg("Warm. Real food placed 3 units away: reach it within 60 s.", "");
+    }
+    return;
+  }
+  T.tTrial += DT;
+  T.path.push(b.pos.slice());
+  const d = Math.hypot(b.pos[0] - T.food[0], b.pos[1] - T.food[1]);
+  if (d < R_EAT || T.tTrial >= T_MAX - 1e-9) {
+    T.done = true;
+    if (!T.counted) { T.counted = true; S.trials++; if (d < R_EAT) S.hits++; }
+    setMsg(d < R_EAT ? `Reached the food in ${T.tTrial.toFixed(1)} s.` : "Time's up: no food within 60 s.", d < R_EAT ? "ok" : "bad");
+    if (S.auto) { const id = T.id; setTimeout(() => { if (S.auto && T.done && T.id === id) newTrial(); }, 2000); }
+  }
+}
+function fracFull(n) { let c = 0; for (let e = 0; e < n.m; e++) if (n.L[e] >= L_GAP * 0.999) c++; return n.m ? c / n.m : 0; }
+function fracOn(n) { let c = 0; for (let e = 0; e < n.m; e++) if (n.G[e] === G_ON) c++; return n.m ? c / n.m : 0; }
+
+// ---- drawing
+const wc = $("world").getContext("2d");
+function W(x) { return x / SIZE * 720; }
+function drawWorld() {
+  const c = wc, f = T.food;
+  const img = c.createImageData(180, 180);
+  for (let j = 0; j < 180; j++) for (let i = 0; i < 180; i++) {
+    const x = (i + 0.5) / 18, y = 10 - (j + 0.5) / 18;
+    const conc = Math.exp(-Math.hypot(x - f[0], y - f[1]));
+    const k = (j * 180 + i) * 4;
+    img.data[k] = 250 - 180 * conc; img.data[k + 1] = 247 - 70 * conc; img.data[k + 2] = 240 - 80 * conc; img.data[k + 3] = 255;
+  }
+  const tmp = drawWorld.tmp || (drawWorld.tmp = document.createElement("canvas"));
+  tmp.width = 180; tmp.height = 180; tmp.getContext("2d").putImageData(img, 0, 0);
+  c.imageSmoothingEnabled = true; c.drawImage(tmp, 0, 0, 720, 720);
+  const line = (pts, col, wdt) => { if (pts.length < 2) return; c.beginPath(); c.moveTo(W(pts[0][0]), 720 - W(pts[0][1])); for (const p of pts) c.lineTo(W(p[0]), 720 - W(p[1])); c.strokeStyle = col; c.lineWidth = wdt; c.stroke(); };
+  line(T.warmPath, "rgba(107,110,120,.45)", 2);
+  line(T.path, "#2b2d35", 2.5);
+  if (T.decoy && T.phase === "warm") { c.beginPath(); c.arc(W(T.decoy[0]), 720 - W(T.decoy[1]), W(R_EAT), 0, 7); c.strokeStyle = "#6b6e78"; c.setLineDash([6, 5]); c.lineWidth = 2; c.stroke(); c.setLineDash([]); }
+  c.beginPath(); c.arc(W(f[0]), 720 - W(f[1]), W(R_EAT), 0, 7); c.fillStyle = T.phase === "warm" ? "rgba(201,154,30,.35)" : "#c99a1e"; c.fill();
+  const b = T.body, x = W(b.pos[0]), y = 720 - W(b.pos[1]);
+  c.save(); c.translate(x, y); c.rotate(-b.theta);
+  c.fillStyle = "#2f8f88"; c.beginPath(); c.ellipse(0, 0, 13, 10, 0, 0, 7); c.fill();
+  c.fillStyle = "#fff"; c.beginPath(); c.arc(10, 6, 3, 0, 7); c.arc(10, -6, 3, 0, 7); c.fill();
+  c.restore();
+}
+const layouts = [];
+function netLayout(n) {
+  const pos = [];
+  for (let i = 0; i < n.n; i++) { const a = -Math.PI / 2 + 2 * Math.PI * i / n.n; pos.push([150 + 118 * Math.cos(a), 150 + 118 * Math.sin(a)]); }
+  return pos;
+}
+function drawNet(k) {
+  const n = T.agent.nets[k], c = $("n" + k).getContext("2d");
+  const pos = layouts[k] || (layouts[k] = netLayout(n));
+  c.clearRect(0, 0, 300, 300);
+  for (let e = 0; e < n.m; e++) {
+    const l = n.L[e] / L_GAP, a = pos[n.iu[e]], b = pos[n.ju[e]];
+    c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]);
+    if (n.G[e] === G_ON) { c.strokeStyle = "#2f8f88"; c.lineWidth = 4; }
+    else { c.strokeStyle = `rgba(43,45,53,${0.08 + 0.6 * l})`; c.lineWidth = 0.8 + 2.4 * l; }
+    c.stroke();
+  }
+  for (let i = 0; i < n.n; i++) {
+    const p = pos[i], isIn = n.inp.includes(i), isOut = n.out.includes(i), isG = i === n.gnd;
+    c.beginPath(); c.arc(p[0], p[1], isIn || isOut || isG ? 9 : 5, 0, 7);
+    c.fillStyle = isIn ? "#c99a1e" : isOut ? "#b4552f" : isG ? "#2b2d35" : "#fffdf9";
+    c.fill(); c.strokeStyle = "#2b2d35"; c.lineWidth = 1; c.stroke();
+    if (isIn) { const v = n.V[i] / 0.1; c.beginPath(); c.arc(p[0], p[1], 9, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * clip(v, 0, 1)); c.strokeStyle = "#2b2d35"; c.lineWidth = 3; c.stroke(); }
+  }
+  $("l" + k).textContent = `${Math.round(100 * fracFull(n))}% bridges full`;
+}
+function drawSpark() {
+  const c = $("spark").getContext("2d"), w = 600, h = 140;
+  c.clearRect(0, 0, w, h);
+  const tEnd = (S.warm ? WARM_S : 0) + T_MAX;
+  if (S.warm) { c.fillStyle = "rgba(107,110,120,.12)"; c.fillRect(0, 0, w * WARM_S / tEnd, h); }
+  let top = 0.2; T.spark.forEach(s => s.f.forEach(v => { if (v > top) top = v; }));
+  c.fillStyle = "#6b6e78"; c.font = "20px sans-serif"; c.fillText(`${Math.round(100 * top)}%`, w - 52, 22);
+  ["#2f8f88", "#c99a1e", "#b4552f"].forEach((col, k) => {
+    c.beginPath();
+    T.spark.forEach((s, i) => { const x = w * s.t / tEnd, y = h - 6 - (h - 12) * s.f[k] / top; i ? c.lineTo(x, y) : c.moveTo(x, y); });
+    c.strokeStyle = col; c.lineWidth = 2.5; c.stroke();
+  });
+}
+function drawStats() {
+  $("sT").textContent = T.phase === "warm" ? `${T.t.toFixed(1)} s` : `${T.tTrial.toFixed(1)} s`;
+  $("sTl").textContent = T.phase === "warm" ? "warm-up time" : "trial time";
+  $("sD").textContent = Math.hypot(T.body.pos[0] - T.food[0], T.body.pos[1] - T.food[1]).toFixed(2);
+  $("sOn").textContent = T.agent.nets.map(n => Math.round(100 * fracOn(n))).join("/") + "%";
+  $("sHits").textContent = `${S.hits} / ${S.trials}`;
+}
+function frame() {
+  if (!S.paused) for (let i = 0; i < S.spd; i++) stepOnce();
+  drawWorld(); for (let k = 0; k < 3; k++) drawNet(k); drawSpark(); drawStats();
+  requestAnimationFrame(frame);
+}
+if (DATA.wirings) { newTrial(); requestAnimationFrame(frame); }
+</script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reservoir Triplets</title>
+<meta name="description" content="A perspective on three coupled Ag2S nanowire-network reservoirs that steer a body toward food without a trained readout, and on the level-driven Ag2S junction model (v2) that replaced the inherited one.">
+<meta property="og:title" content="Reservoir Triplets: Three Coupled Ag₂S Networks That Steer Toward Food Without a Trained Readout">
+<meta property="og:image" content="figures/fig_teaser.png">
+<style>
+  :root{
+    --bg:#f7f4ee; --card:#fffdf9; --ink:#2b2d35; --muted:#6b6e78; --line:#e4ded2;
+    --teal:#2f8f88; --teal-soft:#e3f1ef; --gold:#c99a1e; --gold-soft:#f6edd2;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:17px/1.65 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+  .sans{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif}
+  main{max-width:880px;margin:0 auto;padding:56px 22px 40px}
+  header{text-align:center}
+  .kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);font-weight:600}
+  h1{font-size:clamp(28px,5vw,44px);line-height:1.15;margin:.35em 0 .3em;font-weight:600}
+  .tagline{color:var(--muted);font-size:clamp(16px,2.4vw,19px);margin:0 auto 1.4em;max-width:640px;font-style:italic}
+  .authors{font-size:16px;line-height:1.9}
+  .authors .todo{color:#b4442f;background:#fbe9e4;border-radius:4px;padding:1px 6px;font-size:14px}
+  .authors .ai{color:var(--muted);font-size:15px}
+  .buttons{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:26px 0 8px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;
+    background:var(--ink);color:#fff;text-decoration:none;font-size:15px;font-weight:500}
+  .btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+  .btn:hover{opacity:.88}
+  figure{margin:36px 0}
+  figure img,video{width:100%;display:block;border-radius:12px;border:1px solid var(--line);background:#1b1c20}
+  figure img.light{background:#fff}
+  figcaption{color:var(--muted);font-size:14.5px;margin-top:10px;line-height:1.5}
+  h2{font-size:26px;font-weight:600;margin:56px 0 14px;padding-top:6px}
+  h2::before{content:"";display:block;width:36px;height:3px;background:var(--gold);border-radius:2px;margin-bottom:14px}
+  p{margin:0 0 1em}
+  .abstract{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 26px;text-align:justify;hyphens:auto}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;text-decoration:none;color:inherit;display:block;transition:transform .15s,border-color .15s}
+  a.card:hover{transform:translateY(-2px);border-color:var(--teal)}
+  .card{display:flex;flex-direction:column}
+  .card .go{margin-top:auto;padding-top:12px;font-size:14px;font-weight:600;color:var(--teal)}
+  .card.featured{border:1.5px solid var(--teal);background:linear-gradient(180deg,var(--teal-soft),var(--card) 70%);box-shadow:0 4px 14px rgba(47,143,136,.12)}
+  .card.featured .go{display:inline-block;align-self:flex-start;background:var(--teal);color:#fff;border-radius:999px;padding:6px 14px;margin-top:14px}
+  .badge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--gold-soft);color:#8a6a12;font-size:11px;letter-spacing:.06em;vertical-align:1px}
+  .card .tag{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);font-weight:600}
+  .card h3{margin:.3em 0 .35em;font-size:19px;font-weight:600}
+  .card p{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .two>*{min-width:0}
+  @media (max-width:640px){.two{grid-template-columns:1fr} main{padding-top:36px} .abstract{text-align:left;padding:18px}}
+  .nw{white-space:nowrap} .narrow{max-width:600px;margin-left:auto;margin-right:auto}
+  pre{background:#25272e;color:#e9e6de;border-radius:12px;padding:18px 20px;overflow-x:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:0}
+  .copy{float:right;font-size:13px;border:1px solid #4a4d57;background:transparent;color:#e9e6de;border-radius:6px;padding:3px 10px;cursor:pointer}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--gold-soft);padding:1px 5px;border-radius:4px}
+  .note{background:var(--teal-soft);border-radius:14px;padding:18px 22px}
+  ul{padding-left:1.2em} li{margin:.3em 0}
+  footer{border-top:1px solid var(--line);margin-top:64px;padding-top:22px;color:var(--muted);font-size:14px;text-align:center}
+  footer a,main a:not(.btn):not(.card){color:var(--teal)}
+  .yt{position:relative;padding-top:56.25%;border-radius:10px;overflow:hidden;margin-top:10px;background:#000}
+  .yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .slides{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;border-radius:12px;-webkit-overflow-scrolling:touch}
+  .slides img{flex:0 0 100%;width:100%;aspect-ratio:16/10;object-fit:contain;scroll-snap-align:center;border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px}
+  .slidebar{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:14px;color:var(--muted)}
+  .slidebar button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px;line-height:1;cursor:pointer;color:var(--ink)}
+  .slidebar span{white-space:nowrap}
+  .slidebar a{margin-left:auto;white-space:nowrap;color:var(--teal);font-weight:600;text-decoration:none}
+  ol.arc{padding-left:1.4em} ol.arc li{margin:.55em 0}
+  .dir{display:inline-block;margin-left:6px;font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--teal);background:var(--teal-soft);border-radius:6px;padding:0 6px}
+  .tablewrap{overflow-x:auto;margin:16px 0}
+  table{border-collapse:collapse;width:100%;font-size:14.5px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+  th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+  th{font-weight:600} tr:last-child td{border-bottom:0}
+</style>
+
+</head>
+<body>
+<main>
+
+<header>
+  <div class="kicker sans">Perspective · November 29, 2026</div>
+  <h1>Reservoir Triplets: Three Coupled Ag₂S Networks That Steer Toward Food Without a Trained Readout</h1>
+  <p class="tagline">A snapshot of two days of experiments, taken where the triplets were working and the Ag₂S model had just been updated, before a pause to rethink the approach.</p>
+  <div class="authors sans">
+    <span class="nw">Von Simmons<sup>*</sup></span> &nbsp;·&nbsp;
+    <span class="nw">Claude<sup>†</sup></span><br>
+    <span class="ai"><sup>*</sup>Independent researcher · Contact: <a href="https://github.com/CorelliaLab/triplets_v1/issues">open an issue</a><br><sup>†</sup>Anthropic, AI collaborator (implementation, experiments, analysis, drafting). Claude Opus 5.5 assembled this perspective.</span>
+  </div>
+  <div class="buttons sans">
+    <a class="btn" href="triplets-perspective.pdf">Paper (PDF)</a>
+    <a class="btn alt" href="#sims">Simulation</a>
+    <a class="btn alt" href="#v2">The Ag₂S v2 update</a>
+    <a class="btn alt" href="#arc">Experiment log</a>
+    <a class="btn alt" href="https://github.com/CorelliaLab/triplets_v1">Code &amp; data</a>
+  </div>
+</header>
+
+<figure>
+  <img class="light" src="figures/fig_teaser.png" alt="Diagram: three nanowire networks A, B and C coupled by six links, with sensors into A and wheels driven by B and C">
+  <figcaption>A reservoir triplet. Three simulated silver-sulfide nanowire networks talk only through voltages on their electrodes. A feels two chemical sensors, and B and C each drive one wheel through a fixed, untrained mix of their electrodes. When there is learning, it changes only the six link gains.</figcaption>
+</figure>
+
+<h2>Abstract</h2>
+<div class="abstract">
+Reservoir computing usually puts all of the learning in a trained linear readout. We asked a different question: can three small reservoirs, wired only to each other, to two chemical sensors and to two wheels, steer a body toward food with no trained readout at all, and can the physical memory of a memristive substrate carry experience from one search to the next? Over two days of simulation experiments we found that the answer to the first question is yes, if the six coupling gains are right. Echo state network triplets reached food in up to 100% of trials once good gains were found, but they forget within about a second. Triplets of simulated Ag₂S atomic-switch networks, by contrast, hold lasting, history-dependent states, and once driven near the junctions' own threshold voltage they forage and learn from reward through a local rule acting only on the links. A pre-registered confirmatory run on fresh wirings passed one test and missed the other by a hair (warm transfer 0.49 with real reward vs 0.33 shuffled; bar 0.5). While building a test bench to explain which wirings work, we found that the Ag₂S model we had inherited grows silver bridges only while junction voltage is <i>rising</i>, which is not how real devices behave. We replaced it with a level-driven model, <code>Ag2SNWNv2</code>, which future work should start from, and showed that the earlier test-bench findings do not carry over to it at the old settings. This is a perspective, not a result: it marks where the work stood before we paused to rethink the approach, and it releases the code, every experiment with its pre-registration, a browser simulation of both junction models, and a brief for AI agents.
+</div>
+
+<h2 id="sims">Try it in your browser</h2>
+<p>One file, no install, and it runs on a phone. It loads the eight fresh wirings from the confirmatory run with their untrained, learned and shuffled-reward link gains. You can switch the junction model between v1 and v2 and watch every silver bridge grow and dissolve while the agent searches.</p>
+<div class="grid sans">
+  <a class="card featured" href="sims/triplet-forager.html"><div class="tag">Simulation <span class="badge">v1 ↔ v2</span></div><h3>Ag₂S triplet forager</h3><p>Warm up toward a decoy food, then find the real one within 60 s. Tap the arena to move the food. The JavaScript port is checked step by step against the Python code.</p><span class="go">Run the simulation →</span></a>
+</div>
+
+<h2 id="arc">How the work unfolded</h2>
+<p>Each step below was written up before it ran, either as a pre-registration with pass bars or as written predictions. Most pre-registered tests failed, and most failures had a specific, fixable cause. Every row has its own folder in <a href="https://github.com/CorelliaLab/triplets_v1/tree/main/experiments"><code>experiments/</code></a>.</p>
+<ol class="arc">
+  <li><b>ESN triplets can steer without a readout.</b> The energy-driven rule failed, but the best of 40 random gain settings reached food 88–100% of the time, and cutting the sensors dropped that to 0–17%. <span class="dir">chemotaxis_v0</span></li>
+  <li><b>…but they can't remember.</b> Their memory lasts about 1 s, while a search lasts 20–60 s. Keeping or wiping their state between foods made no difference. <span class="dir">chemotaxis_v1, v2</span></li>
+  <li><b>Ag₂S triplets can.</b> After a sensory history and a minute of silence, they settle into lasting states that depend on what they sensed. <span class="dir">kick_test</span></li>
+  <li><b>Storing and listening pulled against each other.</b> At gains high enough to store, the links sat at the 1 V rail and steering ignored the sensors. <span class="dir">ag2s_agent</span></li>
+  <li><b>A local rule can write a task into the links alone.</b> On ESN triplets, node perturbation took success from 0.23 to 0.70, against 0.10 with shuffled reward. <span class="dir">link_learning</span></li>
+  <li><b>The operating point was wrong.</b> The junction threshold is 10 mV, but we were driving at 1 V. At 0.1 V, storage rose 10–100× and untuned agents foraged. <span class="dir">ag2s_links, ag2s_map</span></li>
+  <li><b>Ag₂S learned from reward for the first time,</b> narrowly: 0.04 → 0.16, against 0.075 with shuffled reward. <span class="dir">ag2s_lowv, ag2s_warm</span></li>
+  <li><b>Confirmatory run on fresh wirings:</b> real reward 0.49, shuffled 0.33, untrained 0.31. H1 passed and H2 failed. <span class="dir">ag2s_confirm</span></li>
+  <li><b>A closed-loop test bench predicts which wirings work</b> (ρ = +0.70 on fresh wirings, pre-registered). Substrate features alone barely do. <span class="dir">fingerprint</span></li>
+  <li><b>The inherited Ag₂S rule was unphysical.</b> It is now replaced by <code>Ag2SNWNv2</code>, and the v1-tuned findings do not carry over to it. <span class="dir">ag2s_steady_state, ag2s_v2_sanity</span></li>
+</ol>
+
+<h2>What we found</h2>
+<figure>
+  <img class="light" src="figures/fig_kick.png" alt="Kick test: distances between final states after different sensory histories">
+  <figcaption>The kick test. Only the Ag₂S triplet with enough loop gain (bottom right) keeps different sensory histories apart through a minute of silence. ESN triplets either collapse to one state or forget.</figcaption>
+</figure>
+<figure>
+  <img class="light" src="figures/fig_confirm.png" alt="Confirmatory run: warm transfer per wiring for untrained, real-reward and shuffled-reward gains">
+  <figcaption>The pre-registered confirmatory run on fresh wirings 8–15. Learning is real on wirings 9 and 15 and noise elsewhere, and the mean misses the 0.5 bar by a hair.</figcaption>
+</figure>
+<div class="two">
+  <figure style="margin:0"><img class="light" src="figures/fig_traj_w15.png" alt="Wiring 15 trajectories"><figcaption>Wiring 15, with the same four trials in each row. Real-reward gains (middle row) head for the food and close in with small coils.</figcaption></figure>
+  <figure style="margin:0"><img class="light" src="figures/fig_bench.png" alt="Test bench predictions"><figcaption>The test bench: drift efficiency in an endless gradient predicts food success on fresh wirings (left panel).</figcaption></figure>
+</div>
+
+<h2 id="v2">The Ag₂S v2 update: start here next time</h2>
+<p>The Ag₂S model we inherited grew a junction's silver bridge only while the voltage across it was <i>rising</i>. A steady voltage, however large, froze the network, and 2 mV of noise stopped it warming up at all. Real Ag₂S switches turn on under a steady bias and decay slowly when undriven. <code>Ag2SNWNv2</code> fixes this, and it is the model to build on.</p>
+<div class="tablewrap sans">
+<table>
+  <thead><tr><th></th><th>v1 <code>Ag2SNWN</code> (inherited)</th><th>v2 <code>Ag2SNWNv2</code></th></tr></thead>
+  <tbody>
+    <tr><td>Growth</td><td>above 10 mV, grows only while voltage is rising (shrinks while it falls)</td><td>grows whenever |v| &gt; <code>v_set</code> (10 mV)</td></tr>
+    <tr><td>Hold</td><td>none</td><td>no change between <code>v_reset</code> (1 mV) and <code>v_set</code>; optional <code>tau_decay</code></td></tr>
+    <tr><td>Decay</td><td>below 10 mV, at the growth rate</td><td>below 1 mV, a full bridge dissolves in <code>t_dissolve</code> = 120 s</td></tr>
+    <tr><td>ON</td><td>bridge full <i>and</i> ≥ 10 mV across it (flickers)</td><td>bridge full; stays ON until it shrinks below half the gap (<code>on_hold</code> = 0.5)</td></tr>
+  </tbody>
+</table>
+</div>
+<figure>
+  <img class="light" src="figures/fig_v1_v2.png" alt="Mean bridge length and fraction of junctions ON under steady and jittered 50 mV input, v1 vs v2">
+  <figcaption>The same 20-wire networks under 50 mV for 40 s, then 0 V. v1 grows almost nothing. v2 grows bridges while driven, ignores 2 mV of jitter, and keeps junctions ON for about a minute after the input stops.</figcaption>
+</figure>
+<div class="two">
+  <figure style="margin:0"><img class="light" src="figures/fig_v2_rates.png" alt="Warm transfer of the confirmatory agents on v1 and v2"><figcaption>The same agents with the junction model swapped. They lose most of their skill on v2, because their settings and gains were tuned on v1's quirk.</figcaption></figure>
+  <div class="note sans" style="font-size:15px">
+    <p><b>Using v2</b></p>
+<pre style="font-size:12.5px"><code style="background:none;padding:0;color:inherit">from rc_lab.models import Ag2SNWNv2
+net = Ag2SNWNv2(n_wires=20, n_inputs=1,
+                v_set=0.01, v_reset=0.001,
+                t_dissolve=120.0, on_hold=0.5)
+
+from rc_lab.agents.kick import Ag2STriplet
+tri = Ag2STriplet(seed=9, model_version="v2",
+                  model_kw={"v_set": 0.05})</code></pre>
+    <p style="margin-top:10px">For a given seed, v2 builds the same wiring as v1. v1 is kept unchanged so that every earlier result reproduces. The reasoning, the literature and the rejected alternatives are in <a href="https://github.com/CorelliaLab/triplets_v1/blob/main/experiments/ag2s_steady_state/FINDINGS.md"><code>FINDINGS.md</code></a>.</p>
+  </div>
+</div>
+
+<h2>Open questions</h2>
+<ol>
+  <li>Re-tune the agents for v2, using the test bench as the target.</li>
+  <li>Does the kick-test storage survive v2?</li>
+  <li>Does node perturbation learn on v2, and beat shuffled reward on fresh wirings?</li>
+  <li>What do v2's defaults (<code>t_dissolve</code>, <code>on_hold</code>, <code>tau_decay</code>) do to behavior?</li>
+  <li>Polarity: signed filaments and bipolar links.</li>
+  <li>A task where carrying memory between searches should help, such as a blinking or moving food.</li>
+  <li>Plasticity in the junctions themselves instead of in the links.</li>
+  <li>The cheapest way to put a real nanowire network in this loop.</li>
+</ol>
+
+<h2>Use it with your AI agent</h2>
+<div class="note">
+<p>This repo is meant to be handed to a coding agent as a starting brief. <a href="https://github.com/CorelliaLab/triplets_v1/blob/main/AGENTS.md"><code>AGENTS.md</code></a> explains the models, the house rules (pre-register first, always run a shuffled control), the open questions and some good first tasks.</p>
+<pre class="sans" style="margin-top:10px"><code style="background:none;padding:0;color:inherit">git clone https://github.com/CorelliaLab/triplets_v1
+cd triplets_v1 &amp;&amp; python3 -m pytest -q
+# then tell your agent:
+"Read AGENTS.md, then pre-register and start open question Q1."</code></pre>
+</div>
+
+<h2>Where it came from</h2>
+<p>The project grew out of <code>rc_lab</code>, a small notebook laboratory for trying reservoir models on standard benchmarks from a phone. Its echo state network and first Ag₂S model were ported from the PRC Toolkit, a system-identification toolkit for black-box physical reservoirs. The Ag₂S model made a weak benchmark reservoir, which raised a better question: could a device with memory but no good linear readout drive a body instead? The running research log (<a href="https://github.com/CorelliaLab/triplets_v1/blob/main/notes/DEV_NOTES.md"><code>notes/DEV_NOTES.md</code></a>) records each decision and surprise as it happened.</p>
+
+<h2>Related work to spark ideas</h2>
+<p>Not a survey, just things that are fun to read next to this one: Braitenberg's <i>Vehicles</i>; Beer's view that behavior belongs to the agent–body–world loop; atomic-switch networks and their criticality (Stieg et al.); avalanches and edge-of-chaos learning in nanowire networks (Hochstetter et al.); short- and long-term memory in a single Ag₂S switch (Ohno et al.); the level-driven junction model of Baccetti et al.; and node perturbation and three-factor learning rules. The paper has the references.</p>
+
+<h2>A note on how this was made</h2>
+<p>The research ran over two days of conversation, November 21–22, 2026. Claude wrote the models, experiments and analyses. The human author asked the questions, judged the behavior, chose the v2 defaults and decided when to stop and rethink. Claude Opus 5.5 assembled this perspective (code snapshot, figures, paper, browser simulation and page) from the repository and its notes. Each experiment cost minutes instead of weeks, so it was affordable to pre-register, fail, diagnose and try again more than a dozen times. That record of failures is the most useful part of this snapshot.</p>
+
+<h2>Citation</h2>
+<pre><button class="copy sans" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('bib').innerText);this.textContent='Copied'">Copy</button><code id="bib" style="background:none;padding:0;color:inherit">@misc{triplets2026,
+  title  = {Reservoir Triplets: Three Coupled Ag2S Networks That Steer Toward Food Without a Trained Readout},
+  author = {Simmons, Von and {Claude}},
+  year   = {2026},
+  month  = nov,
+  note   = {Perspective, November 29, 2026},
+  url    = {https://corellialab.github.io/triplets_v1/}
+}</code></pre>
+
+<footer class="sans">
+  Code under <a href="https://github.com/CorelliaLab/triplets_v1/blob/main/LICENSE">MIT</a>; text and figures under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.<br>
+  Page style follows the earlier perspectives, such as <a href="https://corellialab.github.io/slugbot/">Slugbot</a>.
+</footer>
+</main>
+</body>
+</html>

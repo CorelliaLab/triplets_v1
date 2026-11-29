@@ -1,0 +1,270 @@
+{
+ "configs": [
+  {
+   "seed": 0,
+   "loop_gain": 6.0,
+   "sensor_gain": 1.0,
+   "score8": 0.125
+  },
+  {
+   "seed": 1,
+   "loop_gain": 1.0,
+   "sensor_gain": 3.0,
+   "score8": 0.0
+  },
+  {
+   "seed": 2,
+   "loop_gain": 2.0,
+   "sensor_gain": 1.0,
+   "score8": 0.0
+  },
+  {
+   "seed": 3,
+   "loop_gain": 1.0,
+   "sensor_gain": 1.0,
+   "score8": 0.0
+  },
+  {
+   "seed": 4,
+   "loop_gain": 4.0,
+   "sensor_gain": 1.0,
+   "score8": 0.0
+  },
+  {
+   "seed": 5,
+   "loop_gain": 6.0,
+   "sensor_gain": 3.0,
+   "score8": 0.0
+  },
+  {
+   "seed": 6,
+   "loop_gain": 4.0,
+   "sensor_gain": 3.0,
+   "score8": 0.0
+  },
+  {
+   "seed": 7,
+   "loop_gain": 4.0,
+   "sensor_gain": 1.0,
+   "score8": 0.125
+  },
+  {
+   "seed": 8,
+   "loop_gain": 6.0,
+   "sensor_gain": 3.0,
+   "score8": 0.0
+  },
+  {
+   "seed": 9,
+   "loop_gain": 1.0,
+   "sensor_gain": 1.0,
+   "score8": 0.0
+  },
+  {
+   "seed": 10,
+   "loop_gain": 1.0,
+   "sensor_gain": 3.0,
+   "score8": 0.25,
+   "score40_fresh": 0.025
+  },
+  {
+   "seed": 11,
+   "loop_gain": 4.0,
+   "sensor_gain": 3.0,
+   "score8": 0.25,
+   "score40_fresh": 0.225
+  },
+  {
+   "seed": 12,
+   "loop_gain": 2.0,
+   "sensor_gain": 3.0,
+   "score8": 0.0
+  },
+  {
+   "seed": 13,
+   "loop_gain": 4.0,
+   "sensor_gain": 3.0,
+   "score8": 0.125
+  },
+  {
+   "seed": 14,
+   "loop_gain": 1.0,
+   "sensor_gain": 3.0,
+   "score8": 0.25,
+   "score40_fresh": 0.1
+  },
+  {
+   "seed": 15,
+   "loop_gain": 4.0,
+   "sensor_gain": 3.0,
+   "score8": 0.0
+  },
+  {
+   "seed": 16,
+   "loop_gain": 4.0,
+   "sensor_gain": 1.0,
+   "score8": 0.0
+  },
+  {
+   "seed": 17,
+   "loop_gain": 3.0,
+   "sensor_gain": 1.0,
+   "score8": 0.125
+  },
+  {
+   "seed": 18,
+   "loop_gain": 1.0,
+   "sensor_gain": 1.0,
+   "score8": 0.0
+  },
+  {
+   "seed": 19,
+   "loop_gain": 1.0,
+   "sensor_gain": 1.0,
+   "score8": 0.0
+  },
+  {
+   "seed": 20,
+   "loop_gain": 6.0,
+   "sensor_gain": 3.0,
+   "score8": 0.0
+  },
+  {
+   "seed": 21,
+   "loop_gain": 1.0,
+   "sensor_gain": 1.0,
+   "score8": 0.0
+  },
+  {
+   "seed": 22,
+   "loop_gain": 2.0,
+   "sensor_gain": 3.0,
+   "score8": 0.125
+  },
+  {
+   "seed": 23,
+   "loop_gain": 6.0,
+   "sensor_gain": 1.0,
+   "score8": 0.0
+  },
+  {
+   "seed": 24,
+   "loop_gain": 3.0,
+   "sensor_gain": 1.0,
+   "score8": 0.0
+  },
+  {
+   "seed": 25,
+   "loop_gain": 6.0,
+   "sensor_gain": 1.0,
+   "score8": 0.0
+  },
+  {
+   "seed": 26,
+   "loop_gain": 1.0,
+   "sensor_gain": 1.0,
+   "score8": 0.0
+  },
+  {
+   "seed": 27,
+   "loop_gain": 3.0,
+   "sensor_gain": 3.0,
+   "score8": 0.25
+  },
+  {
+   "seed": 28,
+   "loop_gain": 2.0,
+   "sensor_gain": 1.0,
+   "score8": 0.25
+  },
+  {
+   "seed": 29,
+   "loop_gain": 4.0,
+   "sensor_gain": 1.0,
+   "score8": 0.0
+  },
+  {
+   "seed": 30,
+   "loop_gain": 6.0,
+   "sensor_gain": 1.0,
+   "score8": 0.0
+  },
+  {
+   "seed": 31,
+   "loop_gain": 6.0,
+   "sensor_gain": 3.0,
+   "score8": 0.0
+  },
+  {
+   "seed": 32,
+   "loop_gain": 6.0,
+   "sensor_gain": 3.0,
+   "score8": 0.0
+  },
+  {
+   "seed": 33,
+   "loop_gain": 3.0,
+   "sensor_gain": 3.0,
+   "score8": 0.0
+  },
+  {
+   "seed": 34,
+   "loop_gain": 2.0,
+   "sensor_gain": 1.0,
+   "score8": 0.0
+  },
+  {
+   "seed": 35,
+   "loop_gain": 3.0,
+   "sensor_gain": 3.0,
+   "score8": 0.0
+  },
+  {
+   "seed": 36,
+   "loop_gain": 4.0,
+   "sensor_gain": 3.0,
+   "score8": 0.0
+  },
+  {
+   "seed": 37,
+   "loop_gain": 3.0,
+   "sensor_gain": 1.0,
+   "score8": 0.125
+  },
+  {
+   "seed": 38,
+   "loop_gain": 3.0,
+   "sensor_gain": 3.0,
+   "score8": 0.0
+  },
+  {
+   "seed": 39,
+   "loop_gain": 1.0,
+   "sensor_gain": 1.0,
+   "score8": 0.0
+  }
+ ],
+ "top": [
+  {
+   "seed": 10,
+   "loop_gain": 1.0,
+   "sensor_gain": 3.0,
+   "score8": 0.25,
+   "score40_fresh": 0.025
+  },
+  {
+   "seed": 11,
+   "loop_gain": 4.0,
+   "sensor_gain": 3.0,
+   "score8": 0.25,
+   "score40_fresh": 0.225
+  },
+  {
+   "seed": 14,
+   "loop_gain": 1.0,
+   "sensor_gain": 3.0,
+   "score8": 0.25,
+   "score40_fresh": 0.1
+  }
+ ]
+}

@@ -1,0 +1,89 @@
+{
+ "rows": [
+  {
+   "wiring": 8,
+   "untrained": 0.225,
+   "py_untrained": 0.3,
+   "real": 0.55,
+   "py_real": 0.45,
+   "shuffled": 0.925,
+   "py_shuffled": 0.68
+  },
+  {
+   "wiring": 9,
+   "untrained": 0.175,
+   "py_untrained": 0.35,
+   "real": 0.925,
+   "py_real": 0.85,
+   "shuffled": 0.2,
+   "py_shuffled": 0.38
+  },
+  {
+   "wiring": 10,
+   "untrained": 0.15,
+   "py_untrained": 0,
+   "real": 0.025,
+   "py_real": 0.1,
+   "shuffled": 0.05,
+   "py_shuffled": 0.03
+  },
+  {
+   "wiring": 11,
+   "untrained": 0.15,
+   "py_untrained": 0.2,
+   "real": 0.2,
+   "py_real": 0.15,
+   "shuffled": 0.15,
+   "py_shuffled": 0.23
+  },
+  {
+   "wiring": 12,
+   "untrained": 0.225,
+   "py_untrained": 0.12,
+   "real": 0.2,
+   "py_real": 0.17,
+   "shuffled": 0.275,
+   "py_shuffled": 0.35
+  },
+  {
+   "wiring": 13,
+   "untrained": 0.675,
+   "py_untrained": 0.7,
+   "real": 0.6,
+   "py_real": 0.65,
+   "shuffled": 0.275,
+   "py_shuffled": 0.33
+  },
+  {
+   "wiring": 14,
+   "untrained": 0.775,
+   "py_untrained": 0.68,
+   "real": 0.825,
+   "py_real": 0.75,
+   "shuffled": 0.725,
+   "py_shuffled": 0.57
+  },
+  {
+   "wiring": 15,
+   "untrained": 0.1,
+   "py_untrained": 0.1,
+   "real": 0.8,
+   "py_real": 0.82,
+   "shuffled": 0.15,
+   "py_shuffled": 0.1
+  }
+ ],
+ "summary": {
+  "model": "v1",
+  "sim": {
+   "untrained": 0.309,
+   "real": 0.516,
+   "shuffled": 0.344
+  },
+  "python": {
+   "untrained": 0.306,
+   "real": 0.492,
+   "shuffled": 0.334
+  }
+ }
+}

@@ -1,0 +1,269 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,textwidth=5.5in,textheight=9in,top=1in]{geometry}
+\usepackage{mathptmx}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor={rgb:red,0.18;green,0.56;blue,0.53}]{hyperref}
+
+\setlist{itemsep=1pt,topsep=3pt,leftmargin=1.3em}
+\setlength{\parskip}{3pt}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\small\thepage}
+\fancypagestyle{first}{\fancyhf{}\fancyfoot[L]{\footnotesize Perspective, November 29, 2026. Snapshot of research up to November 22, 2026. Project page: \url{https://corellialab.github.io/triplets_v1/}\\ Code: \url{https://github.com/CorelliaLab/triplets_v1}}}
+
+\newcommand{\todo}[1]{\textcolor{red}{[TODO(author): #1]}}
+\newcommand{\AgS}{Ag\textsubscript{2}S}
+\input{numbers}
+
+\title{\vspace{-0.4in}\textbf{Reservoir Triplets: Three Coupled \AgS{} Networks\\That Steer Toward Food Without a Trained Readout}}
+\author{%
+  Von Simmons\thanks{Independent researcher. Contact: open an issue at \url{https://github.com/CorelliaLab/triplets_v1/issues}.}
+  \qquad
+  Claude\thanks{Anthropic. AI collaborator: implementation (models, experiments, analysis, figures, drafting, browser simulation, site). Claude Opus 5.5 assembled this perspective. \todo{confirm the model and effort setting used in the November 21--22 research sessions}}
+}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{first}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_teaser.png}
+  \caption{A reservoir triplet. Three simulated silver-sulfide (\AgS{}) nanowire networks are coupled only through voltages on their electrodes. Network A receives two chemical sensors, and networks B and C each drive one wheel through a fixed, untrained mix of their output electrodes. Learning, where there is any, changes only the six link gains.}
+  \label{fig:teaser}
+\end{figure}
+
+\begin{abstract}
+\noindent
+Reservoir computing usually puts all of the learning in a trained linear readout. We asked a different question: can three small reservoirs, wired only to each other, to two chemical sensors and to two wheels, steer a body toward food with no trained readout at all, and can the physical memory of a memristive substrate carry experience from one search to the next? Over two days of simulation experiments we found that the answer to the first question is yes, if the six coupling gains are right. Echo state network triplets reached food in up to 100\% of trials once good gains were found, but they forget within about a second. Triplets of simulated \AgS{} atomic-switch networks, by contrast, hold lasting, history-dependent states, and once driven near the junctions' own threshold voltage they forage and learn from reward through a local rule acting only on the links. A pre-registered confirmatory run on fresh wirings passed one test and missed the other by a hair (warm transfer \confReal{} with real reward vs \confShuf{} shuffled; bar 0.5). While building a test bench to explain which wirings work, we found that the \AgS{} model we had inherited grows silver bridges only while junction voltage is \emph{rising}, which is not how real devices behave. We replaced it with a level-driven model, \texttt{Ag2SNWNv2}, which future work should start from, and showed that the earlier test-bench findings do not carry over to it at the old settings. This is a perspective, not a result: it marks where the work stood before we paused to rethink the approach, and it releases the code, every experiment with its pre-registration, a browser simulation of both junction models, and a brief for AI agents.
+\end{abstract}
+
+\noindent\textbf{Keywords:} physical reservoir computing, atomic switch networks, memristive nanowire networks, embodied agents, chemotaxis, local learning rules
+
+\section{Introduction}
+
+A physical reservoir computer uses the natural dynamics of a material as its computer: inputs push the material around, and a simple trained readout turns its state into answers~\cite{jaeger2004harnessing,tanaka2019recent,nakajima2020physical}. Networks of silver-sulfide nanowires, whose junctions are atomic switches that grow and dissolve silver bridges, are a favorite candidate. They are nonlinear, they remember, and they self-organize~\cite{stieg2012emergent,hochstetter2021avalanches,kuncic2021neuromorphic}.
+
+This project started as a practical one. In early November 2026 we built \texttt{rc\_lab}, a small notebook laboratory for trying reservoir models on standard benchmarks. Its echo state network (ESN) and \AgS{} nanowire network (NWN) were ported from the PRC Toolkit, a system-identification toolkit for black-box physical reservoirs~\todo{cite the PRC Toolkit paper once it can be cited}. The \AgS{} model turned out to be a weak benchmark reservoir: at the toolkit's settings its junctions flipped fully on or off in a single step and held almost no graded memory.
+
+That weakness suggested a different use for it. A device with memory but no good linear readout might be more interesting as a \emph{body's} controller than as a predictor. So on November 21--22 we asked whether three reservoirs, with no readout, could do the simplest task an organism does: turn a chemical gradient into steering. We also asked whether the material's own memory could carry what one search taught into the next. Each step was written up before it was run, either as a pre-registration with hypotheses and pass bars or as written predictions. The results files record every verdict, including the failures.
+
+This document plants a flag at the last milestone before we paused: triplets that forage and learn a little, a test bench that explains part of why, and an updated \AgS{} model. We present it as a \emph{perspective}, not a result. We offer:
+\begin{itemize}
+  \item a snapshot of the \texttt{rc\_lab} models and agents (Python), with tests;
+  \item fourteen experiment folders, each with its pre-registration or predictions, scripts, results and an honest verdict;
+  \item \texttt{Ag2SNWNv2}, a level-driven \AgS{} junction model, with the reasons for each change (Section~\ref{sec:v2});
+  \item a single-file browser simulation of the triplet forager that switches between the v1 and v2 junction models, checked against the Python code;
+  \item an \texttt{AGENTS.md} brief and a \texttt{HOW\_TO\_REVIEW.md} guide.
+\end{itemize}
+
+\section{Related work to spark ideas}
+
+\emph{Here are some related works that might spark your imagination.}
+Braitenberg's \emph{Vehicles}~\cite{braitenberg1984vehicles} shows how much behavior two crossed wires can make; it is the positive control in every experiment here, and the reason we kept the body so simple. Beer's dynamical-systems view of agents~\cite{beer1995dynamical} argues that behavior belongs to the coupled agent--body--world system, not to the controller alone. Our test bench (Section~\ref{sec:bench}) ended up saying the same thing in numbers.
+
+On the substrate side, Stieg et al.~\cite{stieg2012emergent} and the Kuncic group~\cite{hochstetter2021avalanches,kuncic2021neuromorphic} describe real atomic-switch and nanowire networks: their criticality, avalanches and learning at the edge of chaos. Ohno et al.~\cite{ohno2011short} show short-term and long-term memory in a \emph{single} \AgS{} switch, arising from growth under stimulation competing with spontaneous decay. That is exactly the ingredient our first model lacked. Baccetti et al.~\cite{baccetti2023ergodicity} write out the level-driven junction model that \texttt{Ag2SNWNv2} follows.
+
+On learning, the rule that worked here is node perturbation: jitter a parameter, correlate the jitter with a global reward, and step~\cite{williams1992simple,fiete2006gradient}. It is one of the three-factor rules thought to be available to real synapses~\cite{fremaux2016neuromodulated}. Dambre et al.~\cite{dambre2012information} give the memory-capacity measures we used to ask how long a triplet remembers.
+
+\section{The core mechanism}
+
+\paragraph{Body and world.} A two-wheeled body moves in a $10\times10$ box. Food at distance $d$ gives a log concentration $\ell = -d/\lambda$ with $\lambda=1$. Two sensors sit 0.25 units ahead at $\pm0.5$ rad, and each reports $\ell$ minus a slowly adapting baseline ($\tau = 2$\,s). Wheel speeds follow commands $m \in [-1,1]$ with a 0.2\,s lag. A trial succeeds if the body comes within 0.3 of food at distance 3 within 60\,s (\texttt{rc\_lab/agents/chemotaxis.py}).
+
+\paragraph{The triplet.} Network A has four input electrodes: the two sensors and one link from each of B and C. Networks B and C have two each, one link from each of the other two networks. Each network has 20 wires, connection probability 0.3, five output electrodes and one grounded wire. For an ordered pair (target $i$, source $j$), the link voltage is
+\begin{equation}
+  u_{i\leftarrow j} = V_{\max}\tanh\!\left(\frac{\max(0,\; g_{ij}\, \mathbf{w}_{ij}\!\cdot\!\mathbf{h}_j)}{V_{\max}}\right),
+  \label{eq:link}
+\end{equation}
+where $\mathbf{h}_j$ are the source's output voltages, $\mathbf{w}_{ij}$ is a fixed positive weight vector summing to one, and $g_{ij}$ is the link gain. Sensors enter A as $V_{\max}(0.5 + k\,s)$, clipped to $[0, V_{\max}]$, with sensor gain $k$. Each wheel command is $2\,\mathbf{w}_{L,R}\cdot\mathbf{h}_{B,C}/V_{\max} - 1$ with fixed random positive weights (\texttt{Ag2STriplet}, \texttt{Ag2SAgent} in \texttt{rc\_lab/agents/kick.py}). Nothing is trained except, in the learning experiments, the six gains $g_{ij}$. The ESN triplet has the same shape, with three 100-unit leaky ESNs and signed gains.
+
+\paragraph{Inside each network.} Wires are nodes of a random graph, and each edge is a junction with a bridge length $L \in [0, L_\text{gap}]$, $L_\text{gap} = 1.53$\,nm. Each step solves Kirchhoff's current law for the free node voltages, with ON junctions at $G_\text{on} = 1/12.5\,\text{k}\Omega$ and OFF junctions at $G_\text{off} = 1$\,nS. Bridges then update from the junction voltages $v$. The two models differ only in this update (Table~\ref{tab:v1v2}).
+
+\section{What emerged}
+
+Table~\ref{tab:arc} is the research arc in one view. Every row links to a folder in \texttt{experiments/} with its pre-registration and results.
+
+\begin{table}[t]
+\centering\small
+\caption{The arc, November 21--22, 2026. ``Transfer'' is the fraction of 40 fresh food trials reached within 60\,s.}
+\label{tab:arc}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Experiment & What we found \\
+\midrule
+\texttt{chemotaxis\_v0} & ESN triplet, energy-driven gain walk. Pre-registered tests fail. But the best of 40 random gain settings reaches food 88--100\% of the time, and cutting the sensors drops it to 0--17\%: real chemotaxis with no readout. \\
+\texttt{chemotaxis\_v1, v2} & Search-picked ESN foragers eat all five foods on most layouts, but keeping vs.\ wiping state between foods changes nothing. Their memory lasts about 1\,s; a search lasts 20--60\,s. \\
+\texttt{kick\_test} & After a 10\,s sensory history and then silence, ESN triplets either collapse or forget. \AgS{} triplets with loop gain $\geq 3$ settle into lasting states that depend on the history, unchanged from 60\,s to 5\,min on 3 of 4 wirings (Fig.~\ref{fig:kick}). \\
+\texttt{ag2s\_agent} & But at those gains, links sit at the 1\,V rail 71--76\% of the time and steering ignores the sensors. Best agent: 0.23. Storing and listening pull against each other. \\
+\texttt{link\_learning} & ESN triplet, only the six gains learn. Keep-the-best search: 0.23 $\to$ 0.90. Node perturbation (local, online): 0.23 $\to$ 0.70 vs.\ 0.10 with shuffled reward. A synchrony rule fails and unlearns. \\
+\texttt{ag2s\_links} & The same node-perturbation rule on \AgS{} at 1\,V does not learn (0.125 $\to$ 0.131). Links pinned at the rail leave no gradient. \\
+\texttt{ag2s\_map} & The junction threshold is 10\,mV, but we had been driving at 0.5--1\,V. At 0.1\,V, storage rises 10--100$\times$ and untuned agents forage at 0.38--0.50. \\
+\texttt{ag2s\_lowv} & Node perturbation at 0.1\,V passes narrowly: 0.04 $\to$ 0.16 vs.\ 0.075 shuffled. Warm-state meals rise 2.9 $\to$ 10.7. \\
+\texttt{ag2s\_warm} & Warm-up (20\,s of foraging first) plus higher sensor gain and wheel speed lift warm success from 4/32 to 16/32 trials (exploratory). \\
+\texttt{ag2s\_confirm} & Pre-registered, fresh wirings 8--15: real \confReal{}, shuffled \confShuf{}, untrained \confUntr{}. H1 passes ($p = 0.027$), H2 fails ($p = 0.13$) (Fig.~\ref{fig:confirm}). \\
+\texttt{fingerprint} & Substrate features barely predict success, but a closed-loop test bench does ($\rho = +0.73$). Pre-registered on fresh wirings: $\rho = +0.70$, $p = 0.001$. \\
+\texttt{ag2s\_steady\_state} & The inherited \AgS{} rule grows bridges only on \emph{rising} voltage. Not physical. \\
+\texttt{ag2s\_v2\_sanity}, v2 re-run & \texttt{Ag2SNWNv2} added (Section~\ref{sec:v2}). At the v1-tuned settings, the test-bench findings do not carry over. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Expressivity is not the problem.} The first experiment failed its pre-registered tests, but a diagnosis showed why. With coupling gains drawn from $\pm1.5$, the links drowned the sensors, and the motors sat saturated 78--92\% of the time. With gains drawn from $\pm0.3$, roughly one or two settings in 40 made a reliable forager. Three fixed random reservoirs with no readout can steer, provided the six numbers between them are right. The rest of the work was about finding those numbers by a local rule and about keeping something between searches.
+
+\paragraph{Memory lives in the substrate, not in the dynamics.} ESN triplets remember about a second. Slowing their leak smeared memory rather than extending it, and strong coupling erased it. \AgS{} triplets are different (Fig.~\ref{fig:kick}): once driven, ON junctions hold each other on through the circulating link voltages, and which junctions stay on depends on what was sensed. This is the property that made \AgS{} worth pursuing for an agent that should learn over a life.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figures/fig_kick.png}
+  \caption{The kick test (\texttt{experiments/kick\_test}). Blue: mean distance between final states after different 10\,s sensory histories; orange: after the same history with $\pm2\%$ jitter. Only the \AgS{} triplet at loop gain 4 keeps different histories apart through a minute of silence. This and all \AgS{} agent results use the v1 junction model.}
+  \label{fig:kick}
+\end{figure}
+
+\paragraph{Operating point matters more than the rule.} Our first attempt to teach \AgS{} triplets with node perturbation failed, and the diagnosis was the operating point. We had been driving junctions whose switching threshold is 10\,mV at 0.5--1\,V, so the links spent most of the time pinned at the rail. A small change in gain then changed nothing, which left the rule no gradient to follow. Lowering the voltage scale to 0.1\,V with a soft cap (Eq.~\ref{eq:link}) increased storage by one to two orders of magnitude \emph{and} made untuned agents forage (\texttt{ag2s\_map}). At that operating point the same blind, local rule that worked on ESNs learned on \AgS{} for the first time.
+
+\paragraph{The confirmatory run.} We then fixed every setting on wirings 0--7 and tested on fresh wirings 8--15 (Fig.~\ref{fig:confirm}). Learning with real reward beat untrained gains (H1, $p = 0.027$) but not shuffled reward (H2, $p = 0.13$). Learning is clearly real on some wirings: wiring 9 went from 0.35 to 0.85 with real reward vs.\ 0.38 with shuffled, and wiring 15 from 0.10 to 0.82 vs.\ 0.10 (Fig.~\ref{fig:traj}). On others it was noise, and on wirings 8 and 12 shuffled reward did better. Most of the improvement over earlier runs came from the new settings (sensor gain 6, wheel speed $\times2$, warm start), not from learning. Real-reward agents were also faster on 6 of 8 wirings (one-sided paired Wilcoxon $p = 0.039$, chosen after seeing the data).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_confirm.png}
+  \caption{Confirmatory run, warm transfer on fresh wirings (\texttt{experiments/ag2s\_confirm}). The mean with real reward is \confReal{}, just under the pre-registered 0.5 bar, and the wiring-to-wiring spread is too wide for H2 to pass with eight wirings.}
+  \label{fig:confirm}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_traj_w15.png}
+  \caption{Wiring 15, the same four warm-start trials with untrained, learned (real reward) and learned (shuffled reward) link gains. Real-reward gains turn wide orbits into a direct approach that closes in with small coils.}
+  \label{fig:traj}
+\end{figure}
+
+\paragraph{Why some wirings work: a closed-loop test bench.}\label{sec:bench}
+Untrained food success is a very stable property of a wiring: test--retest $r = 0.94$ over 80 trials. Yet none of the substrate features we measured from outside predicted it well, including sensitivity, forgetting and left--right resolution ($|\rho| \leq 0.29$, $n = 16$). What did predict it was a closed-loop test bench: the same body in an endless linear gradient with no food and no walls, scored by drift efficiency, the net uphill progress per unit distance travelled. On the first 16 wirings $\rho = +0.73$. In a pre-registered check on 16 fresh wirings, $\rho = +0.70$ ($p = 0.001$, Fig.~\ref{fig:bench}). Most poor wirings \emph{do} respond to the gradient, but they travel across it at 60--85\textdegree{}. In this system the difference between a good and a bad agent lives in the loop of reservoir, body and world, as Beer argued~\cite{beer1995dynamical}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_bench.png}
+  \caption{Pre-registered test-bench check on fresh wirings 16--31 (\texttt{experiments/fingerprint}). Left: drift efficiency on the test bench predicts food success. Middle and right: two substrate features (warm-up, left/right separation) predict the bench moderately.}
+  \label{fig:bench}
+\end{figure}
+
+\section{The \AgS{} model update (v2)}\label{sec:v2}
+
+Calibrating the test bench exposed a problem with the model itself. Even 2\,mV of input noise stopped the networks from warming up. The reason was in the bridge rule we had inherited: above threshold, a bridge grew by $\operatorname{sign}(\Delta v)\cdot r$, where $\Delta v$ is the change in junction voltage since the last step. A bridge therefore grew only while its voltage was \emph{rising}. A steady 50\,mV left every junction OFF for a minute, and noise randomized the sign so that bridges only random-walked.
+
+Real \AgS{} switches do the opposite. A steady bias above threshold is what switches them on, with a switching time that falls exponentially with voltage, and a weakly driven bridge decays on its own~\cite{ohno2011short}. Standard nanowire-network models are level-driven: the filament grows above $V_\text{set}$, holds between $V_\text{reset}$ and $V_\text{set}$, and decays below $V_\text{reset}$~\cite{baccetti2023ergodicity}. The old rule had mapped the \emph{polarity} that sets the direction of ion drift onto the \emph{trend} of the voltage. The ON test had a second, smaller problem: a full bridge counted as ON only while voltage sat across it, so ON junctions flickered every step.
+
+\begin{table}[t]
+\centering\small
+\caption{Bridge update per junction per step. $v = |V_i - V_j|$, $r = \texttt{growth\_rate}\cdot e^{\min(\beta v, 20)}\,\Delta t$, $\beta = 32.9$\,V$^{-1}$.}
+\label{tab:v1v2}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & v1 \texttt{Ag2SNWN} (inherited) & v2 \texttt{Ag2SNWNv2} \\
+\midrule
+Growth & $v \geq 10$\,mV: $\Delta L = \operatorname{sign}(\Delta v)\,r$ & $v > v_\text{set}$ (10\,mV): $\Delta L = r$ \\
+Hold & none & $v_\text{reset} \leq v \leq v_\text{set}$: $\Delta L = 0$ (optional slow decay, \texttt{tau\_decay}) \\
+Decay & $v < 10$\,mV: $\Delta L = -r$ & $v < v_\text{reset}$ (1\,mV): a full bridge dissolves linearly in $t_\text{dissolve} = 120$\,s \\
+ON & $L = L_\text{gap}$ \emph{and} $v \geq 10$\,mV & $L = L_\text{gap}$; stays ON until $L < 0.5\,L_\text{gap}$ (\texttt{on\_hold}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{How it works.} In plain terms, v2 treats a junction like a leaky latch. While the voltage across it is above $v_\text{set}$, silver keeps arriving and the bridge grows at the same exponential-in-voltage rate as before. When the drive falls to between 1 and 10\,mV, the bridge stays as it is. When the junction is essentially undriven, the bridge dissolves slowly. Once a bridge spans the gap it conducts, whatever the voltage across it. Because a conducting junction shorts its own voltage below $v_\text{reset}$ and starts to dissolve, v2 keeps it ON until the bridge has shrunk to half the gap. The code is \texttt{Ag2SNWNv2.step} in \texttt{rc\_lab/models/ag2s\_nwn\_v2.py}; for a given seed it builds the same wiring as v1, and \texttt{Ag2STriplet(model\_version="v2")} selects it. v1 is kept unchanged and still reproduces every earlier result.
+
+Fig.~\ref{fig:v1v2} shows the difference on a single 20-wire network. Under a steady 50\,mV, v1 grows nothing: mean bridge length is \vOneSteadyLen{} of the gap after 40\,s and no junction turns on. v2 grows bridges to \vTwoSteadyLen{} of the gap on average and \vTwoSteadyOn{} of junctions ON. Adding 2\,mV of jitter changes nothing for v2, while v1 still grows almost nothing. A minute after the input stops, v2 still has \vTwoAfterOn{} of junctions ON, which is qualitatively what simulations of real \AgS{} networks show.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_v1_v2.png}
+  \caption{v1 vs.\ v2 under steady and jittered input (\texttt{experiments/perspective/figures.py}). The sharp drop in ON junctions near 100\,s is the \texttt{on\_hold} hysteresis: bridges that completed together cross half the gap together.}
+  \label{fig:v1v2}
+\end{figure}
+
+\paragraph{Choosing the defaults.} Two modelling choices were made with the human collaborator. The first was the dissolve time. An early version decayed undriven bridges ten times faster than they grow, which cleared the whole network about 1.5\,s after input stopped. We replaced it with a slow linear dissolve over 120\,s, a heuristic based on published network simulations. The second was the ON hysteresis. With an exact cutoff (\texttt{on\_hold=None}), about ten junctions per step switch in a 20-wire network under drive, and conductance falls back to the fresh level within seconds even though bridge length is remembered for minutes. Both options remain available. Polarity and gap-dependent tunnelling were left out.
+
+\paragraph{What carries over.} Not much, yet. We re-ran the test bench on v2 at the agent settings tuned on v1 (growth rate $10^{-11}$, $v_\text{set} = 50$\,mV to match v1's bridge operating point). Untrained food success fell from 0.33 to 0.16, mean drift efficiency fell from 0.106 to 0.009, and all four pre-registered bench predictions failed. A blind-sensor control showed some real taxis (0.158 vs.\ 0.091, Wilcoxon $p = 0.005$). But under v2, success at these settings is set mostly by how an agent searches, not by how it follows the gradient. Running the confirmatory agents in the browser simulation tells the same story: with the v1-learned gains, swapping in v2 drops mean warm transfer from \simVOneReal{} to \simVTwoReal{} (Fig.~\ref{fig:rates}). The v1 operating point, gains and learning were all tuned to v1's quirk. In particular, bridges grew only when an agent \emph{generated} changing input for itself by moving. Every \AgS{} agent result in Table~\ref{tab:arc} is a result about the v1 model.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.62\linewidth]{figures/fig_v2_rates.png}
+  \caption{Warm transfer of the confirmatory agents (wirings 8--15, 40 trials each), computed by the browser simulation's own code (\texttt{experiments/perspective/sim\_rates.mjs}). On v1 the sim reproduces the Python run (\simVOneUntr{}/\simVOneReal{}/\simVOneShuf{} vs.\ \confUntr{}/\confReal{}/\confShuf{}). On v2 the same agents lose most of their skill. This is a check, not a tuned comparison.}
+  \label{fig:rates}
+\end{figure}
+
+\section{Lessons from building it}
+
+\begin{itemize}
+  \item \textbf{Diagnose failed pre-registrations.} Almost every pre-registered test here failed, and almost every failure taught us something specific: sensors drowned by coupling, links pinned at a rail, a voltage two orders of magnitude above threshold. The pre-registrations kept us from reading noise as progress, and the diagnoses kept us from giving up on the idea.
+  \item \textbf{Shuffled-reward controls are not optional.} In-life meal counts misled several times: an agent whose gains drifted by chance into a good region looked like it was learning. Only the shuffled-reward arm exposed that.
+  \item \textbf{Check the operating point against the physics.} The single biggest improvement came from noticing that the junction threshold was 10\,mV while we drove at 1\,V.
+  \item \textbf{Read inherited models line by line.} The trend-driven bridge rule passed every consistency test, because those tests compared the port against the original. It took an anomaly (noise blocking warm-up) to expose it.
+  \item \textbf{The v1 agent is chaotic at rounding level.} Because v1 grows bridges on the sign of a tiny voltage change, nudging an agent's starting heading by $10^{-12}$\,rad moved one test trial's path by more than two units within 25\,s. v2 has no such sensitivity. In the browser port, v2 tracks Python to $10^{-8}$ over whole trials, while v1 tracks it only statistically.
+\end{itemize}
+
+\section{A software starting point}
+
+There is no hardware in this perspective, since everything is simulated. The starting point is software. The Python snapshot needs only numpy (and scipy and matplotlib for the analyses). The unit tests run in about 10\,s. Most experiments run in minutes; the longest single runs are the four-hour simulated learning lives and the 300\,s kick-test verification (about 10\,min). The browser simulation, \texttt{sims/triplet-forager.html}, runs the confirmatory agents on either junction model with no install. A natural next step is a physical one: real \AgS{} or Ag-nanowire networks with a few electrodes, driven at tens of millivolts, in the loop with a simulated or wheeled body. That was Stage~4 of the original \texttt{rc\_lab} roadmap.
+
+\section{Limitations and open questions}
+
+All of this is simulation, and all of the \AgS{} agent results use a junction model we now consider unphysical. Each finding was measured on 8--32 wirings, which is enough to see strong effects but not weak ones. The v2 defaults ($t_\text{dissolve}$, \texttt{on\_hold}) are heuristics that have not been checked against a device. The open questions are numbered so they can be cited and claimed:
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=2.2em]
+  \item \textbf{Re-tune for v2.} Find the operating point (voltage scale, growth rate, $v_\text{set}$, sensor gain) where v2 triplets forage, using the test bench's drift efficiency as the target so that food success is never tuned on. Then re-test the bench predictions on fresh wirings.
+  \item \textbf{Does the kick-test storage survive v2?} The v1 lasting states relied on circulating voltages holding junctions ON. Under v2's hold band and hysteresis, storage could be stronger, weaker, or of a different kind.
+  \item \textbf{Does node perturbation learn on v2,} and does it beat shuffled reward on fresh wirings (the H2 that failed on v1)?
+  \item \textbf{What do the v2 defaults do to behavior?} Sweep $t_\text{dissolve}$, \texttt{on\_hold} vs.\ \texttt{on\_hold=None}, and \texttt{tau\_decay}, and report which of them changes behavior rather than just bridge statistics.
+  \item \textbf{Polarity (fix C).} Inputs are rectified now. Do signed filaments with bipolar links open different dynamics?
+  \item \textbf{Carry-over between searches.} No variant has shown that keeping the state helps the next search more than wiping it does. Is there a task, such as a food that blinks or moves, where substrate memory should help, and does it?
+  \item \textbf{Where should learning live?} Only the six link gains learned here. Would local plasticity in the junctions themselves, the substrate's natural learning, do better or worse?
+  \item \textbf{Hardware in the loop.} Which measurement setup is cheapest to put a real nanowire network in this loop, and at what voltages and timescales?
+\end{enumerate}
+
+\section{Conclusion}
+
+Three small reservoirs with no readout can steer a body up a gradient. A memristive substrate can keep a lasting, history-dependent state that an echo state network cannot. And a local reward rule acting only on the links between reservoirs can improve foraging on some wirings, though not yet reliably enough to pass a strict pre-registered test. The most durable output of this phase may be the updated \AgS{} model. The work paused there to rethink the approach, and the next phase should start from \texttt{Ag2SNWNv2}.
+
+\section*{A note on AI collaboration}
+
+\textbf{Human:} the research question, the decision to try triplets, every judgment on behavior, the choice of v2's defaults, and the decision to pause and rethink. \textbf{AI (Claude):} the implementation of the models and agents, drafting the pre-registrations, the experiments, the analysis, the figures and the write-ups. This perspective (the code snapshot, figures, paper, browser simulation and site) was assembled by Claude Opus 5.5 from the repository and its notes. \textbf{How:} in conversations over two days, November 21--22, 2026, on top of a notebook laboratory built on November 10--11. \textbf{Why it matters:} because each experiment cost minutes rather than weeks, it was affordable to pre-register, fail, diagnose and try again more than a dozen times in two days. The record of failures is most of what makes this snapshot useful.
+
+\section*{Acknowledgments}
+
+The ESN and v1 \AgS{} models were adapted from the PRC Toolkit~\todo{citation or acknowledgment wording for the PRC Toolkit}.
+
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+
+\appendix
+\section{Default settings of the confirmatory agents}
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Networks & 3 $\times$ 20 wires, connectivity 0.3, 5 output electrodes, $\Delta t = 0.05$\,s \\
+Junction model & v1, growth rate $10^{-10}$\,m/s (the v2 re-run used $10^{-11}$, $v_\text{set} = 50$\,mV) \\
+Links & soft cap, $V_{\max} = 0.1$\,V, untrained gains 4 \\
+Sensors & sensor gain 6, log sensing, baseline $\tau = 2$\,s \\
+Body & $v_\text{base} = 0.5$, $v_{\max} = 1.2$ (wheel speed $\times2$), wheelbase 0.2 \\
+Learning & node perturbation, $\eta = 0.5$, $\sigma_\xi = 0.3$, gains in $[0, 8]$, one 4-hour life \\
+Test & 40 trials, food at distance 3, 60\,s, 20\,s warm-up toward a decoy first \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Using this repository with an AI agent}
+Clone the repository and give the agent \texttt{AGENTS.md} as its brief. For example: \emph{``Read AGENTS.md, run the tests, then start on open question Q1 and write a pre-registration in experiments/ before running anything.''}
+
+\end{document}

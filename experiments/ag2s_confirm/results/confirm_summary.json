@@ -1,0 +1,210 @@
+{
+ "8": {
+  "warm": {
+   "untrained": 0.3,
+   "real": 0.45,
+   "shuffled": 0.675
+  },
+  "cold": {
+   "untrained": 0.275,
+   "real": 0.35,
+   "shuffled": 0.65
+  },
+  "meals_per_hour": {
+   "real": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "shuffled": [
+    2,
+    0,
+    0,
+    67
+   ]
+  }
+ },
+ "9": {
+  "warm": {
+   "untrained": 0.35,
+   "real": 0.85,
+   "shuffled": 0.375
+  },
+  "cold": {
+   "untrained": 0.15,
+   "real": 0.875,
+   "shuffled": 0.65
+  },
+  "meals_per_hour": {
+   "real": [
+    53,
+    25,
+    63,
+    70
+   ],
+   "shuffled": [
+    10,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "10": {
+  "warm": {
+   "untrained": 0.0,
+   "real": 0.1,
+   "shuffled": 0.025
+  },
+  "cold": {
+   "untrained": 0.0,
+   "real": 0.125,
+   "shuffled": 0.0
+  },
+  "meals_per_hour": {
+   "real": [
+    12,
+    0,
+    10,
+    7
+   ],
+   "shuffled": [
+    15,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "11": {
+  "warm": {
+   "untrained": 0.2,
+   "real": 0.15,
+   "shuffled": 0.225
+  },
+  "cold": {
+   "untrained": 0.175,
+   "real": 0.1,
+   "shuffled": 0.225
+  },
+  "meals_per_hour": {
+   "real": [
+    19,
+    0,
+    0,
+    0
+   ],
+   "shuffled": [
+    20,
+    9,
+    12,
+    28
+   ]
+  }
+ },
+ "12": {
+  "warm": {
+   "untrained": 0.125,
+   "real": 0.175,
+   "shuffled": 0.35
+  },
+  "cold": {
+   "untrained": 0.15,
+   "real": 0.05,
+   "shuffled": 0.275
+  },
+  "meals_per_hour": {
+   "real": [
+    13,
+    0,
+    0,
+    0
+   ],
+   "shuffled": [
+    5,
+    3,
+    20,
+    17
+   ]
+  }
+ },
+ "13": {
+  "warm": {
+   "untrained": 0.7,
+   "real": 0.65,
+   "shuffled": 0.325
+  },
+  "cold": {
+   "untrained": 0.625,
+   "real": 0.7,
+   "shuffled": 0.625
+  },
+  "meals_per_hour": {
+   "real": [
+    44,
+    62,
+    27,
+    43
+   ],
+   "shuffled": [
+    19,
+    18,
+    1,
+    0
+   ]
+  }
+ },
+ "14": {
+  "warm": {
+   "untrained": 0.675,
+   "real": 0.75,
+   "shuffled": 0.575
+  },
+  "cold": {
+   "untrained": 0.525,
+   "real": 0.05,
+   "shuffled": 0.4
+  },
+  "meals_per_hour": {
+   "real": [
+    10,
+    0,
+    0,
+    0
+   ],
+   "shuffled": [
+    24,
+    19,
+    0,
+    1
+   ]
+  }
+ },
+ "15": {
+  "warm": {
+   "untrained": 0.1,
+   "real": 0.825,
+   "shuffled": 0.1
+  },
+  "cold": {
+   "untrained": 0.05,
+   "real": 0.45,
+   "shuffled": 0.1
+  },
+  "meals_per_hour": {
+   "real": [
+    49,
+    0,
+    0,
+    0
+   ],
+   "shuffled": [
+    10,
+    19,
+    14,
+    13
+   ]
+  }
+ }
+}

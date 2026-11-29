@@ -1,0 +1,26 @@
+{
+ "steady 50 mV | v1": {
+  "mean_length_end_of_drive": 0.0011443524563068035,
+  "on_end_of_drive": 0.0,
+  "mean_length_60s_after": 0.0,
+  "on_60s_after": 0.0
+ },
+ "steady 50 mV | v2": {
+  "mean_length_end_of_drive": 0.5204635893028636,
+  "on_end_of_drive": 0.36048201060085056,
+  "mean_length_60s_after": 0.20417640249590135,
+  "on_60s_after": 0.2895226522812515
+ },
+ "50 mV + 2 mV jitter | v1": {
+  "mean_length_end_of_drive": 0.02090288897191523,
+  "on_end_of_drive": 0.0,
+  "mean_length_60s_after": 0.0,
+  "on_60s_after": 0.0
+ },
+ "50 mV + 2 mV jitter | v2": {
+  "mean_length_end_of_drive": 0.524061901199692,
+  "on_end_of_drive": 0.36552027590697295,
+  "mean_length_60s_after": 0.20556643721833073,
+  "on_60s_after": 0.2986425502404352
+ }
+}

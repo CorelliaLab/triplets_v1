@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If this project sparks something for you, please cite it."
+title: "Reservoir Triplets: Three Coupled Ag2S Networks That Steer Toward Food Without a Trained Readout"
+type: software
+license: MIT
+repository-code: "https://github.com/CorelliaLab/triplets_v1"
+url: "https://corellialab.github.io/triplets_v1/"
+date-released: 2026-11-29
+authors:
+  - family-names: "Simmons"
+    given-names: "Von"
+    affiliation: "Independent researcher"
+  - name: "Claude (Anthropic), AI collaborator: implementation, experiments, analysis, drafting; perspective assembled by Claude Opus 5.5"
