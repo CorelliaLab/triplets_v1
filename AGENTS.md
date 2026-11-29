@@ -20,6 +20,7 @@ Put three small reservoirs in a two-wheeled body with no trained readout. Networ
 | `experiments/<name>/` | Pre-registration or predictions, scripts, `RESULTS.md`, `results/` | `.npz` run files are not included; scripts regenerate them |
 | `experiments/perspective/` | Figures, paper numbers, sim export and parity checks | |
 | `sims/triplet-forager.html` | Browser port of the confirmatory agent, v1/v2 switch | The core is in `<script id="core">`, the data in `<script id="data">` |
+| `media/` | Video (one section per experiment: reset / trained / shuffled panels) and GIFs | Made by `experiments/perspective/make_video.py` from the Python agents |
 | `notes/DEV_NOTES.md` | The research log, verbatim | Read the last four entries before touching the Ag₂S model |
 | `paper/` | Perspective paper | `numbers.tex` is generated |
 

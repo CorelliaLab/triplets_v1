@@ -6,9 +6,12 @@ This repository is a **perspective**, not a result. It's a formal snapshot of tw
 
 - **Project site:** https://corellialab.github.io/triplets_v1/
 - **Paper:** [`paper/triplets-perspective.pdf`](paper/triplets-perspective.pdf)
+- **Video:** [`media/triplets.mp4`](media/triplets.mp4) (about 100 s). One section per experiment, each with three panels: reset, trained (real reward) and trained (shuffled reward). There is one GIF per section in [`media/gifs/`](media/gifs/).
 - **Browser simulation:** [`sims/triplet-forager.html`](sims/triplet-forager.html). Open it in any browser.
 
 ![A reservoir triplet](paper/figures/fig_teaser.png)
+
+![Confirmatory run: reset, trained and shuffled-reward agents on the same trial](media/gifs/4-confirmatory-run-v1.gif)
 
 ## The findings in one breath
 
@@ -25,6 +28,7 @@ ESN triplets can steer with no readout once their six coupling gains are right, 
 | `sims/triplet-forager.html` | Single-file browser simulation of the confirmatory agents, with a v1/v2 junction-model switch. |
 | `paper/` | The perspective paper, bibliography and reference checker. |
 | `notes/DEV_NOTES.md` | The research log from `rc_lab`, verbatim, up to the cutoff. |
+| `media/` | The video (`triplets.mp4`), its poster frame, one GIF per section (`gifs/`), and `video_segments.json` (section times and the trial each section shows). |
 | `site/` | GitHub Pages project page. |
 | `AGENTS.md` | Brief for AI agents (and humans): models, house rules, open questions, first tasks. |
 | `HOW_TO_REVIEW.md` | Optional review guide: claim-to-source map, soft spots. |
@@ -39,6 +43,8 @@ python3 experiments/perspective/parity_reference.py && node experiments/perspect
 node experiments/perspective/sim_rates.mjs v1          # sim vs Python, success rates (~8 min); then: ... v2
 python3 experiments/perspective/figures.py             # paper/figures/*.png
 python3 experiments/perspective/paper_numbers.py       # paper/numbers.tex
+python3 experiments/link_learning/rerun_seed3_gains.py # ESN seed-3 gains for the video (~3 min)
+python3 experiments/perspective/make_video.py          # media/triplets.mp4 + GIFs (~3 min, needs ffmpeg)
 cd paper && pdflatex triplets && bibtex triplets && pdflatex triplets && pdflatex triplets && cp triplets.pdf triplets-perspective.pdf
 ```
 

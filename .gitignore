@@ -8,3 +8,4 @@
 __pycache__/
 .pytest_cache/
 *.npz
+experiments/perspective/results/video_runs.pkl

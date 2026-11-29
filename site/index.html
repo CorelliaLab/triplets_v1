@@ -70,6 +70,8 @@
   .slidebar a{margin-left:auto;white-space:nowrap;color:var(--teal);font-weight:600;text-decoration:none}
   ol.arc{padding-left:1.4em} ol.arc li{margin:.55em 0}
   .dir{display:inline-block;margin-left:6px;font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--teal);background:var(--teal-soft);border-radius:6px;padding:0 6px}
+  .gifs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:13.5px}
+  .gifs a{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;color:var(--teal);text-decoration:none}
   .tablewrap{overflow-x:auto;margin:16px 0}
   table{border-collapse:collapse;width:100%;font-size:14.5px;background:var(--card);border:1px solid var(--line);border-radius:12px}
   th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
@@ -91,6 +93,7 @@
   </div>
   <div class="buttons sans">
     <a class="btn" href="triplets-perspective.pdf">Paper (PDF)</a>
+    <a class="btn alt" href="#video">Video</a>
     <a class="btn alt" href="#sims">Simulation</a>
     <a class="btn alt" href="#v2">The Ag₂S v2 update</a>
     <a class="btn alt" href="#arc">Experiment log</a>
@@ -106,6 +109,19 @@
 <h2>Abstract</h2>
 <div class="abstract">
 Reservoir computing usually puts all of the learning in a trained linear readout. We asked a different question: can three small reservoirs, wired only to each other, to two chemical sensors and to two wheels, steer a body toward food with no trained readout at all, and can the physical memory of a memristive substrate carry experience from one search to the next? Over two days of simulation experiments we found that the answer to the first question is yes, if the six coupling gains are right. Echo state network triplets reached food in up to 100% of trials once good gains were found, but they forget within about a second. Triplets of simulated Ag₂S atomic-switch networks, by contrast, hold lasting, history-dependent states, and once driven near the junctions' own threshold voltage they forage and learn from reward through a local rule acting only on the links. A pre-registered confirmatory run on fresh wirings passed one test and missed the other by a hair (warm transfer 0.49 with real reward vs 0.33 shuffled; bar 0.5). While building a test bench to explain which wirings work, we found that the Ag₂S model we had inherited grows silver bridges only while junction voltage is <i>rising</i>, which is not how real devices behave. We replaced it with a level-driven model, <code>Ag2SNWNv2</code>, which future work should start from, and showed that the earlier test-bench findings do not carry over to it at the old settings. This is a perspective, not a result: it marks where the work stood before we paused to rethink the approach, and it releases the code, every experiment with its pre-registration, a browser simulation of both junction models, and a brief for AI agents.
+</div>
+
+<h2 id="video">Video</h2>
+<video controls playsinline preload="metadata" poster="media/poster.jpg">
+  <source src="media/triplets.mp4" type="video/mp4">
+</video>
+<figcaption>About a minute and a half, with one section per experiment. Each section runs the same trial three times: with the link gains reset to their untrained values, after learning with real reward, and after learning with shuffled reward. The trial shown is the first one on which the trained agent reaches the food, so it is an example, not a typical trial. The numbers under each panel are the experiment's own success rates over 40 trials. Every path was recorded from the rc_lab code.</figcaption>
+<div class="gifs sans">
+  <a href="media/gifs/1-esn-triplet-link-learning.gif">1 · ESN triplet</a>
+  <a href="media/gifs/2-ag2s-at-1v.gif">2 · Ag₂S at 1 V</a>
+  <a href="media/gifs/3-ag2s-at-0.1v.gif">3 · Ag₂S at 0.1 V</a>
+  <a href="media/gifs/4-confirmatory-run-v1.gif">4 · Confirmatory run (v1)</a>
+  <a href="media/gifs/5-same-agents-on-v2.gif">5 · Same agents on v2</a>
 </div>
 
 <h2 id="sims">Try it in your browser</h2>

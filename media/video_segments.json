@@ -1,0 +1,106 @@
+{
+ "segments": [
+  {
+   "key": "1-esn-triplet-link-learning",
+   "start": 6.0,
+   "end": 21.37
+  },
+  {
+   "key": "2-ag2s-at-1v",
+   "start": 23.87,
+   "end": 39.23
+  },
+  {
+   "key": "3-ag2s-at-0.1v",
+   "start": 41.73,
+   "end": 57.1
+  },
+  {
+   "key": "4-confirmatory-run-v1",
+   "start": 59.6,
+   "end": 76.63
+  },
+  {
+   "key": "5-same-agents-on-v2",
+   "start": 79.13,
+   "end": 96.17
+  }
+ ],
+ "trials": {
+  "1-esn-triplet-link-learning": {
+   "seed": 100,
+   "untrained": {
+    "reached": false,
+    "t": 60.0
+   },
+   "real": {
+    "reached": true,
+    "t": 17.6
+   },
+   "shuffled": {
+    "reached": false,
+    "t": 60.0
+   }
+  },
+  "2-ag2s-at-1v": {
+   "seed": 115,
+   "untrained": {
+    "reached": false,
+    "t": 60.0
+   },
+   "real": {
+    "reached": true,
+    "t": 21.95
+   },
+   "shuffled": {
+    "reached": false,
+    "t": 60.0
+   }
+  },
+  "3-ag2s-at-0.1v": {
+   "seed": 103,
+   "untrained": {
+    "reached": false,
+    "t": 60.0
+   },
+   "real": {
+    "reached": true,
+    "t": 8.05
+   },
+   "shuffled": {
+    "reached": false,
+    "t": 60.0
+   }
+  },
+  "4-confirmatory-run-v1": {
+   "seed": 101,
+   "untrained": {
+    "reached": true,
+    "t": 56.55
+   },
+   "real": {
+    "reached": true,
+    "t": 43.85
+   },
+   "shuffled": {
+    "reached": false,
+    "t": 60.0
+   }
+  },
+  "5-same-agents-on-v2": {
+   "seed": 101,
+   "untrained": {
+    "reached": true,
+    "t": 31.3
+   },
+   "real": {
+    "reached": true,
+    "t": 33.1
+   },
+   "shuffled": {
+    "reached": false,
+    "t": 60.0
+   }
+  }
+ }
+}
