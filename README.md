@@ -46,4 +46,4 @@ Requirements: Python 3.10+ with numpy (and scipy and matplotlib for analysis), N
 
 ## Credits
 
-Von Simmons (independent researcher): the question, the direction, the judgments and the decisions. **Claude** (Anthropic), AI collaborator: implementation, experiments, analysis and drafting. Claude Opus 5.5 assembled this perspective. Code is MIT ([`LICENSE`](LICENSE)); text and figures are CC BY 4.0 ([`LICENSE-DOCS.md`](LICENSE-DOCS.md)). The ESN and v1 Ag₂S models were adapted from the PRC Toolkit.
+Von Simmons (independent researcher): the question, the direction, the judgments and the decisions. **Claude** (Anthropic), AI collaborator: implementation, experiments, analysis and drafting. Claude Opus 5.5 assembled this perspective. Code is MIT ([`LICENSE`](LICENSE)); text and figures are CC BY 4.0 ([`LICENSE-DOCS.md`](LICENSE-DOCS.md)). The ESN and v1 Ag₂S models were adapted from the [PRC Toolkit](https://github.com/vs65497/PRC_SysID_Toolkit) ([paper](https://doi.org/10.5281/zenodo.22165842)).

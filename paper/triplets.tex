@@ -57,7 +57,7 @@ Reservoir computing usually puts all of the learning in a trained linear readout
 
 A physical reservoir computer uses the natural dynamics of a material as its computer: inputs push the material around, and a simple trained readout turns its state into answers~\cite{jaeger2004harnessing,tanaka2019recent,nakajima2020physical}. Networks of silver-sulfide nanowires, whose junctions are atomic switches that grow and dissolve silver bridges, are a favorite candidate. They are nonlinear, they remember, and they self-organize~\cite{stieg2012emergent,hochstetter2021avalanches,kuncic2021neuromorphic}.
 
-This project started as a practical one. In early November 2026 we built \texttt{rc\_lab}, a small notebook laboratory for trying reservoir models on standard benchmarks. Its echo state network (ESN) and \AgS{} nanowire network (NWN) were ported from the PRC Toolkit, a system-identification toolkit for black-box physical reservoirs~\todo{cite the PRC Toolkit paper once it can be cited}. The \AgS{} model turned out to be a weak benchmark reservoir: at the toolkit's settings its junctions flipped fully on or off in a single step and held almost no graded memory.
+This project started as a practical one. In early November 2026 we built \texttt{rc\_lab}, a small notebook laboratory for trying reservoir models on standard benchmarks. Its echo state network (ESN) and \AgS{} nanowire network (NWN) were ported from the PRC Toolkit, a toolkit for identifying and characterizing black-box physical reservoir computers from input--output measurements alone~\cite{simmons2026prctoolkit}. The \AgS{} model turned out to be a weak benchmark reservoir: at the toolkit's settings its junctions flipped fully on or off in a single step and held almost no graded memory.
 
 That weakness suggested a different use for it. A device with memory but no good linear readout might be more interesting as a \emph{body's} controller than as a predictor. So on November 21--22 we asked whether three reservoirs, with no readout, could do the simplest task an organism does: turn a chemical gradient into steering. We also asked whether the material's own memory could carry what one search taught into the next. Each step was written up before it was run, either as a pre-registration with hypotheses and pass bars or as written predictions. The results files record every verdict, including the failures.
 
@@ -242,7 +242,7 @@ Three small reservoirs with no readout can steer a body up a gradient. A memrist
 
 \section*{Acknowledgments}
 
-The ESN and v1 \AgS{} models were adapted from the PRC Toolkit~\todo{citation or acknowledgment wording for the PRC Toolkit}.
+The ESN and v1 \AgS{} models were adapted from the PRC Toolkit~\cite{simmons2026prctoolkit}, the first author's earlier work, available at \url{https://github.com/vs65497/PRC_SysID_Toolkit}. The steady-state finding in Section~\ref{sec:v2} applies to the toolkit's \AgS{} model too.
 
 \bibliographystyle{unsrtnat}
 \bibliography{refs}
